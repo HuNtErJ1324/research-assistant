@@ -238,7 +238,7 @@ def test_call_tools_errors_map(fake_claude):
     with pytest.raises(drive.DriveBusy):
         drive.file_metadata("1DocFile00000")
     fake_claude.queue(claude_cli.ClaudeError("claude CLI not found"))
-    with pytest.raises(drive.DriveUnavailable, match="could not run claude"):
+    with pytest.raises(drive.DriveUnavailable, match="could not run the agent harness"):
         drive.file_metadata("1DocFile00000")
     fake_claude.queue(ClaudeRun(ok=True, tool_calls=[], mcp_status={"claude.ai Google Drive": "needs-auth"}))
     with pytest.raises(drive.DriveUnavailable, match="Google Drive connector unavailable.*needs-auth"):

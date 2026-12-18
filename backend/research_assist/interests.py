@@ -1,11 +1,11 @@
 """Research interests that steer the daily brief: CRUD, seeding and suggestions.
 
 * Labels are unique (case-insensitively, whitespace-normalised) among active interests.
-* ensure_seeded() / job 'interests_seed': when the table is empty, ONE claude call (no tools) infers 5-10
+* ensure_seeded() / job 'interests_seed': when the table is empty, ONE agent run (no tools) infers 5-10
   interests from the alphaXiv custom folders and their papers, the to_read backlog and — when GitHub is
   connected — the GitHub focus paragraph and project keywords.
 * job 'interests_suggest': from the last 30 days of reading (finished, rated, added), daily-brief
-  feedback and the GitHub focus, ONE claude call proposes up to 5 additions/adjustments. They are stored
+  feedback and the GitHub focus, ONE agent run proposes up to 5 additions/adjustments. They are stored
   inactive with source='suggested' and a rationale, replacing earlier unaccepted suggestions; the user
   accepts one with PATCH {active: true} (sets accepted_at, see migrations/004_signals.sql). Deleting an
   unaccepted suggestion remembers its label so it isn't proposed again.
@@ -36,7 +36,7 @@ class InterestConflict(Exception):
 
 
 class InterestsError(RuntimeError):
-    """Seeding / suggesting failed (claude unavailable or unusable output)."""
+    """Seeding / suggesting failed (agent harness unavailable or unusable output)."""
 
 
 # ------------------------------------------------------------------------------------------------
@@ -374,7 +374,7 @@ def _run_structured(prompt: str, schema: dict[str, Any], what: str) -> tuple[dic
     except claude_cli.ClaudeError as e:
         raise InterestsError(f"{what} failed: {e}") from e
     if not run.ok or not isinstance(run.structured, dict):
-        raise InterestsError(f"{what} failed: {run.error or 'claude returned no structured output'}")
+        raise InterestsError(f"{what} failed: {run.error or 'the agent returned no structured output'}")
     return run.structured, run.cost_usd
 
 
@@ -394,7 +394,7 @@ def _count() -> int:
 def ensure_seeded() -> int:
     """Seed interests when the table is empty; returns how many were created (0 if nothing to do).
 
-    Raises InterestsError when claude fails or returns nothing usable.
+    Raises InterestsError when the agent run fails or returns nothing usable.
     """
     with _seed_lock:
         if _count():
@@ -408,11 +408,11 @@ def ensure_seeded() -> int:
         data, _cost = _run_structured(seed_prompt(lib, gh, projects), SEED_SCHEMA, "seeding interests")
         items = _clean_items(data.get("interests"), sources=("library", "github"), limit=10, skip_keys=set())
         if not items:
-            raise InterestsError("seeding interests failed: claude proposed no usable interests")
+            raise InterestsError("seeding interests failed: the agent proposed no usable interests")
         now = db.now_iso()
         with db.transaction() as c:
             if c.execute("SELECT count(*) FROM interests").fetchone()[0]:
-                return 0  # created concurrently (e.g. by hand) while claude was thinking
+                return 0  # created concurrently (e.g. by hand) while the agent was thinking
             for it in items:
                 _insert(c, {**it, "rationale": None}, active=True, now=now)
         return len(items)

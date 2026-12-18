@@ -44,7 +44,7 @@ STATUS_MEMBERSHIP: dict[str, dict[str, bool]] = {
     "inbox": {},
 }
 
-BATCH_OPS = 50        # outbox operations per claude session
+BATCH_OPS = 50        # outbox operations per agent run
 MAX_IDS_PER_CALL = 50 # alphaXiv save/remove accept at most 50 papers per call
 MAX_ATTEMPTS = 5
 OUTBOX_TIMEOUT_S = 300
@@ -136,7 +136,7 @@ def _has_pending_op(paper_id: str) -> bool:
 
 def run_sync(ctx: jobs.JobContext) -> dict[str, Any]:
     """Pull the alphaXiv library into the local database. Caller must hold `_lock`."""
-    ctx.progress("listing the alphaXiv library (via claude)")
+    ctx.progress("listing the alphaXiv library (via the agent harness)")
     data = alphaxiv.list_library()
     folders, remote, incomplete = _parse_listing(data)
     types = {str(f["type"]) for f in folders}
@@ -531,7 +531,7 @@ def _plural(n: int, word: str) -> str:
 
 
 def _process_batch(ctx: jobs.JobContext, ops: list[dict[str, Any]]) -> dict[str, int]:
-    """Push one batch in up to two claude sessions.
+    """Push one batch in up to two agent runs.
 
     1. the saves, plus list_library(paper_ids_or_urls) for the papers that must leave folders;
     2. the removals, from that fresh membership, for papers whose saves all succeeded.
@@ -604,11 +604,11 @@ def alphaxiv_outbox_job(ctx: jobs.JobContext) -> dict[str, Any]:
             try:
                 counts = _process_batch(ctx, batch)
             except Exception as e:
-                # The batch failed as a whole (claude/connector unavailable, or an unexpected error): count
+                # The batch failed as a whole (harness/connector unavailable, or an unexpected error): count
                 # an attempt for each op so a persistent problem ends in 'failed' rather than retrying forever.
                 msg = str(e) if isinstance(e, alphaxiv.AlphaxivError) else f"{type(e).__name__}: {e}"
                 if isinstance(e, alphaxiv.AlphaxivBusy):
-                    # Every claude slot was taken (e.g. by the brief): nothing was tried, so no attempt is
+                    # Every agent slot was taken (e.g. by the brief): nothing was tried, so no attempt is
                     # counted; the ops stay pending for the next outbox run.
                     with db.transaction() as tc:
                         tc.executemany(

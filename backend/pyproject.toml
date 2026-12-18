@@ -1,7 +1,7 @@
 [project]
 name = "research-assist"
 version = "0.1.0"
-description = "Self-hosted paper library + daily reading brief, powered by alphaXiv and Claude"
+description = "Self-hosted paper library + daily reading brief, powered by alphaXiv and an agent harness"
 requires-python = ">=3.12,<3.14"
 dependencies = [
   "fastapi>=0.115",
@@ -34,4 +34,4 @@ packages = ["research_assist"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-markers = ["live: hits real external services (alphaXiv via claude, arXiv, GitHub); run with -m live"]
+markers = ["live: hits real external services (alphaXiv via the agent harness, arXiv, GitHub); run with -m live"]

@@ -170,7 +170,7 @@ function AlphaxivCard({ status }: { status?: SystemStatus }) {
           </span>
         )}
       </div>
-      <p className="muted small">Your alphaXiv folders are mirrored here through the server's Claude connection.</p>
+      <p className="muted small">Your alphaXiv folders are mirrored here through the server's agent harness.</p>
       {!ax ? (
         <SkeletonCards count={1} />
       ) : (
@@ -203,7 +203,7 @@ function AlphaxivCard({ status }: { status?: SystemStatus }) {
       {sync.running && <JobProgress job={sync.job} label="Sync" />}
       {outbox.running && <JobProgress job={outbox.job} label="Push" />}
       {claudeBlocked ? (
-        // Pending pushes wait for Claude; the scheduler sends them, and syncs, once it is signed in.
+        // Pending pushes wait for the harness; the scheduler sends them, and syncs, once it is signed in.
         <ConnectClaude state={claudeBlocked} what="alphaXiv syncs" link={false} />
       ) : (
         <div className="card-actions">

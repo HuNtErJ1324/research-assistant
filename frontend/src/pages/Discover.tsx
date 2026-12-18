@@ -27,10 +27,10 @@ export function DiscoverPage() {
     return (
       <div className="page page-narrow">
         <DiscoverHead />
-        <EmptyState icon="discover" title="Connect Claude to search alphaXiv">
+        <EmptyState icon="discover" title="Set up the agent harness to search alphaXiv">
           <p>
-            Discover searches alphaXiv and its For you and Hot feeds through this server's Claude Code login,{" "}
-            {claude === "missing" ? "and Claude Code isn't installed here yet." : "which isn't signed in yet."} Your
+            Discover searches alphaXiv and its For you and Hot feeds through the agent harness,{" "}
+            {claude === "missing" ? "which isn't installed on this server yet." : "which isn't signed in yet."} Your
             library, search, projects and notes work without it.
           </p>
           <Link to="/settings#connections" className="btn btn-primary">

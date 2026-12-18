@@ -1,12 +1,12 @@
 # check=skip=SecretsUsedInArgOrEnv
 # Research Assist in one image: the API, web app, jobs and scheduler, MCP server (/mcp), pdftotext, git,
-# Claude Code (for alphaXiv and the AI features) and the embedding model for semantic search.
+# the agent harness (Claude Code: alphaXiv, AI features) and the embedding model for semantic search.
 #
 #   docker compose up            → http://localhost:8484, with a sample library on the first start
 #
-# Everything the app writes (database, secrets, Claude's login) lives in the /data volume.
+# Everything the app writes (database, secrets, the harness login) lives in the /data volume.
 #
-# compose builds on every `up` (compose.yaml), so the slow steps (system packages, Claude Code, Python
+# compose builds on every `up` (compose.yaml), so the slow steps (system packages, the harness, Python
 # dependencies, the embedding model) come before the app's code: after a `git pull` only the code layers
 # and the web app build run again. No image is referenced but the two base images: no `# syntax=` line
 # and no `COPY --from=<registry image>`.
@@ -31,8 +31,8 @@ RUN useradd --create-home --uid 1000 --shell /bin/bash research \
  && mkdir -p /data \
  && chown research:research /data
 
-# Claude Code, from its official installer. alphaXiv sync, Discover, the AI brief and "Ask this paper"
-# run through it; sign in once with `docker compose exec -it research-assist claude` (README).
+# The agent harness, Claude Code, from its official installer. alphaXiv sync, Discover, the AI brief and
+# "Ask this paper" run through it. Sign it in: `docker compose exec -it research-assist claude` (README).
 # CLAUDE_CODE_VERSION: stable, latest or a version number.
 ARG CLAUDE_CODE_VERSION=stable
 RUN curl -fsSL https://claude.ai/install.sh -o /tmp/install-claude.sh \
@@ -81,7 +81,7 @@ ENV PATH=/app/.venv/bin:$PATH \
     RA_FRONTEND_DIST=/app/frontend/dist \
     CLAUDE_CONFIG_DIR=/data/claude \
     DISABLE_AUTOUPDATER=1
-# As the server's user: claude runs, and the baked model is the one the app uses and loads offline.
+# As the server's user: the harness runs, and the baked model is the one the app uses and loads offline.
 RUN CLAUDE_CONFIG_DIR=/tmp/claude-check claude --version && rm -rf /tmp/claude-check \
  && HF_HOME=/tmp/hf HF_HUB_OFFLINE=1 python -c \
       "import sys; from fastembed import TextEmbedding; from research_assist.embeddings import MODEL_NAME; \

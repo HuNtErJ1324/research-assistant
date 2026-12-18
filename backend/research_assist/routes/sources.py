@@ -1,8 +1,8 @@
 """Document source endpoints (docs/SOURCES.md "HTTP API"): Google Drive folders/files and git repositories.
 
-POST /api/sources looks the Drive file/folder up through the server's claude while the user waits (a
-short wait for a free claude slot): 503 with Retry-After when claude is busy, 502 when Drive can't be
-reached through claude, 422 when the link is invalid or Drive can't open it. Adding a source queues its
+POST /api/sources looks the Drive file/folder up through the agent harness while the user waits (a
+short wait for a free agent slot): 503 with Retry-After when the agent is busy, 502 when Drive can't be
+reached through the harness, 422 when the link is invalid or Drive can't open it. Adding a source queues its
 first sync. Tokens are accepted on create/patch and never returned (DocSource.has_token).
 """
 

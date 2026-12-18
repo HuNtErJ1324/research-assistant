@@ -55,7 +55,7 @@ export function TodayPage() {
   };
 
   const shownDate = brief.data?.date ?? date ?? serverToday;
-  // Without papers and without Claude (which could sync alphaXiv first) a brief can only fail.
+  // Without papers and without the agent harness (which could sync alphaXiv first) a brief can only fail.
   const claude = status.data?.claude?.state;
   const nothingToBrief =
     !!status.data &&
@@ -134,7 +134,7 @@ export function TodayPage() {
   );
 }
 
-/** An empty library and no Claude: say what a brief is made from, and where to get it. */
+/** An empty library and no agent harness: say what a brief is made from, and where to get it. */
 function NothingToBriefYet({ sampleLoaded }: { sampleLoaded: boolean }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -149,8 +149,8 @@ function NothingToBriefYet({ sampleLoaded }: { sampleLoaded: boolean }) {
   return (
     <EmptyState icon="today" title="Nothing to base a brief on yet">
       <p>
-        Each brief picks papers from your reading list, ranked by your research interests and projects; with Claude
-        connected it also searches alphaXiv for new ones. Bring some papers in first:
+        Each brief picks papers from your reading list, ranked by your research interests and projects; with the
+        agent harness set up it also searches alphaXiv for new ones. Bring some papers in first:
       </p>
       <div className="empty-actions">
         <Link to="/import" className="btn btn-primary">

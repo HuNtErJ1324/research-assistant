@@ -1,7 +1,7 @@
-"""Without a usable claude the app stays quiet: claude_cli.connection_state (missing / signed out / no
-alphaXiv connector / ready), the scheduler waiting instead of piling up failed alphaXiv jobs, alphaXiv calls
-and pushes that don't start claude while it can't run, syncing as soon as claude is signed in, and
-Settings → Claude (GET /api/status "claude", POST /api/claude/check)."""
+"""Without a usable agent harness the app stays quiet: claude_cli.connection_state (missing / signed out /
+no alphaXiv connector / ready), the scheduler waiting instead of piling up failed alphaXiv jobs, alphaXiv
+calls and pushes that don't start an agent run while the harness can't run, syncing as soon as the harness
+is signed in, and Settings → Connections → Agent harness (GET /api/status "claude", POST /api/claude/check)."""
 
 from __future__ import annotations
 
@@ -113,7 +113,7 @@ def test_a_signed_out_answer_reads_as_an_error():
     """`claude -p` signed out ends with subtype "success", is_error and "Not logged in" as the result."""
     run = claude_cli.parse_stream([
         '{"type":"result","subtype":"success","is_error":true,"result":"Not logged in · Please run /login"}'])
-    assert not run.ok and run.error == "claude reported an error: Not logged in · Please run /login"
+    assert not run.ok and run.error == "the harness reported an error: Not logged in · Please run /login"
 
 
 # ------------------------------------------------------------------------------------------------
@@ -137,7 +137,7 @@ def test_discover_says_what_to_do_without_starting_claude(client, monkeypatch, t
         assert r.status_code == 503
         detail = r.json()["detail"]
         assert ("isn't signed in" in detail and "docker compose exec -it research-assist claude" in detail
-                if answer is False else "isn't available here" in detail and "RA_CLAUDE_BIN" in detail)
+                if answer is False else "isn't installed" in detail and "RA_CLAUDE_BIN" in detail)
     assert fake_claude.calls == []
     assert claude_cli.alphaxiv_problem() is None        # not mistaken for a missing connector
 
@@ -160,7 +160,7 @@ def test_claude_only_actions_are_refused_without_starting_a_job(client, monkeypa
     for kind, what in system.NEEDS_CLAUDE.items():
         r = client.post(f"/api/jobs/{kind}")
         assert r.status_code == 503, kind
-        assert r.json()["detail"].startswith(f"{what} runs through Claude Code") and how in r.json()["detail"]
+        assert r.json()["detail"].startswith(f"{what} runs through the agent harness") and how in r.json()["detail"]
     assert jobs.list_jobs() == [] and fake_claude.calls == []
     assert claude_cli.unavailable_reason("Anything") is not None
 
@@ -271,7 +271,7 @@ def test_fulltext_waits_for_pdftotext(monkeypatch, submitted):
 def test_status_and_check(client, signed_in, monkeypatch):
     signed_in["answer"] = False
     assert client.get("/api/status").json()["claude"] == {
-        "state": "signed_out", "detail": "claude is installed but not signed in", "job_id": None}
+        "state": "signed_out", "detail": "the harness isn't signed in", "job_id": None}
     signed_in["answer"] = True
     r = client.post("/api/claude/check").json()
     assert r["state"] == "ready" and r["job_id"] is None

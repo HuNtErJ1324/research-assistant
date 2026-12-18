@@ -3,7 +3,7 @@
 Served over Streamable HTTP at /mcp by the same uvicorn process as the web app (app.py mounts it), so
 it sits behind the same checks (auth.AuthMiddleware: Host allowlist, cross-site refusal, then the
 RA_AUTH mode: this machine only, the access token as a Bearer header, Tailscale identity, or none) and
-shares the database, the job runner and the claude slots. It is
+shares the database, the job runner and the agent slots. It is
 stateless with plain JSON responses: every call is independent, so a restart never strands a client
 session.
 
@@ -65,7 +65,7 @@ MCP_PATH = "/mcp"
 ORIGIN = "mcp"
 LIST_ABSTRACT_CHARS = 400
 LIST_AUTHORS = 6
-CLAUDE_SLOT_WAIT_S = 60.0      # agents tolerate a longer wait for a free claude run than a browser does
+CLAUDE_SLOT_WAIT_S = 60.0      # agents tolerate a longer wait for a free agent run than a browser does
 ASK_POLL_S = 1.5
 ASK_MAX_WAIT_S = 300
 STATUS_VALUES = ("inbox", "to_read", "reading", "done", "archived")
@@ -579,7 +579,7 @@ def build_server() -> MCPServer:
 
     @tool(ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=True))
     def ask_paper(paper: str, question: str, wait_seconds: int = 50) -> dict[str, Any]:
-        """Ask a question about one paper; a Claude agent answers it from the paper's PDF via alphaXiv
+        """Ask a question about one paper; an agent answers it from the paper's PDF via alphaXiv
         (typically 30-120 s). Works for any arXiv paper. The answer is also kept on the paper's page.
 
         wait_seconds: how long to wait for the answer (5-300). If it is not ready by then the result

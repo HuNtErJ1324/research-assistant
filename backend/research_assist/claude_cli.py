@@ -1,5 +1,6 @@
-"""Run the host's `claude` CLI headlessly and parse its stream.
+"""The agent harness adapter: run the harness headlessly and parse its stream.
 
+The harness Research Assist runs today is Claude Code's CLI (`claude`, or RA_CLAUDE_BIN) on this host.
 Why the CLI: the user's claude.ai login carries the alphaXiv connector (mcp__claude_ai_Alphaxiv__*),
 so a `claude -p` process on this server can call alphaXiv tools without a separate OAuth flow.
 
@@ -205,17 +206,17 @@ def parse_stream(lines: Iterable[str | dict[str, Any]]) -> ClaudeRun:
             run.ok = run.subtype == "success" and not ev.get("is_error")
             if not run.ok:
                 # "success" with is_error set: claude ran but answered with an error (e.g. "Not logged in")
-                run.error = (f"claude reported an error: {run.result_text[:500]}" if run.subtype == "success"
-                             else f"claude run ended with {run.subtype}: {run.result_text[:500]}")
+                run.error = (f"the harness reported an error: {run.result_text[:500]}" if run.subtype == "success"
+                             else f"the agent run ended with {run.subtype}: {run.result_text[:500]}")
     run.tool_calls = [calls[i] for i in order]
     if not saw_result:
-        run.error = run.error or "claude produced no result event"
+        run.error = run.error or "the agent run produced no result event"
     return run
 
 
 def _busy_message(waited: float) -> str:
     return (
-        f"claude is busy: {_MAX_CONCURRENT} runs are already in progress (e.g. the daily brief or a question "
+        f"the agent is busy: {_MAX_CONCURRENT} runs are already in progress (e.g. the daily brief or a question "
         f"about a paper) and none finished within {waited:.0f}s; try again in a minute"
     )
 
@@ -265,7 +266,7 @@ def run_claude(
     cfg = get_config()
     claude = cfg.claude_bin
     if not (os.path.isabs(claude) and os.access(claude, os.X_OK)) and shutil.which(claude) is None:
-        raise ClaudeError(f"claude CLI not found ({claude!r}); set RA_CLAUDE_BIN")
+        raise ClaudeError(f"the harness isn't installed ({claude!r} not found); set RA_CLAUDE_BIN")
 
     argv = [
         claude, "-p",
@@ -304,7 +305,7 @@ def run_claude(
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             )
         except OSError as e:
-            raise ClaudeError(f"could not start claude: {e}") from e
+            raise ClaudeError(f"could not start the harness: {e}") from e
 
         def _drain_stderr() -> None:
             assert proc.stderr is not None
@@ -352,11 +353,11 @@ def run_claude(
     run = parse_stream(events)
     if timed_out:
         raise ClaudeError(
-            f"claude timed out after {timeout_s:.0f}s"
+            f"the agent run timed out after {timeout_s:.0f}s"
             + (f" ({waited:.0f}s of it waiting for a free slot)" if waited >= 1 else "")
         )
     if not events:
-        raise ClaudeError(f"claude exited {proc.returncode} with no output: {' | '.join(stderr_tail)[-800:]}")
+        raise ClaudeError(f"the harness exited {proc.returncode} with no output: {' | '.join(stderr_tail)[-800:]}")
     if not run.ok and stderr_tail and run.error:
         run.error += f" (stderr: {' | '.join(stderr_tail)[-400:]})"
     return run
@@ -391,8 +392,9 @@ def claude_available() -> bool:
 
 
 # ------------------------------------------------------------------------------------------------
-# Connection state: is there a signed-in claude whose alphaXiv connector works? (Settings → Claude,
-# and the scheduler, which leaves alphaXiv and AI work alone until it is, instead of piling up failures)
+# Connection state: is there a signed-in harness whose alphaXiv connector works? (Settings → Connections →
+# Agent harness, and the scheduler, which leaves alphaXiv and AI work alone until it is, instead of piling
+# up failures)
 # ------------------------------------------------------------------------------------------------
 ConnectionState = Literal["missing", "signed_out", "no_connector", "ready"]
 AUTH_STATUS_TTL_S = 600.0       # trust a "signed in" answer this long ...
@@ -468,9 +470,10 @@ def connection_state(*, refresh: bool = False) -> tuple[ConnectionState, str | N
     """(state, detail): no claude CLI, signed out, signed in but the last alphaXiv run failed (detail = its
     error), or ready (signed in, or a CLI too old to say, with no recorded connector problem)."""
     if not claude_available():
-        return "missing", f"claude CLI not found ({get_config().claude_bin!r}); install Claude Code or set RA_CLAUDE_BIN"
+        return "missing", (f"the harness isn't installed ({get_config().claude_bin!r} not found); install Claude Code "
+                           "or set RA_CLAUDE_BIN")
     if auth_status(refresh=refresh) is False:
-        return "signed_out", "claude is installed but not signed in"
+        return "signed_out", "the harness isn't signed in"
     problem = alphaxiv_problem()
     if problem is not None:
         return "no_connector", problem["error"]
@@ -484,19 +487,19 @@ def can_run() -> bool:
 
 SIGN_IN_STEPS = (
     "run `claude` once as the user that runs Research Assist (in Docker: `docker compose exec -it research-assist "
-    "claude`), type /login, then Settings → Connections → Claude → Check again"
+    "claude`), type /login, then Settings → Connections → Agent harness → Check again"
 )
 
 
 def unavailable_reason(what: str) -> str | None:
-    """Why `what` (e.g. "Suggesting interests") can't start now, and what to do about it, when claude is not
-    installed or not signed in; None when a claude run can start. Checked before starting a job that can only
-    run through claude, so it is refused at once instead of failing in Settings → Jobs."""
+    """Why `what` (e.g. "Suggesting interests") can't start now, and what to do about it, when the harness
+    isn't installed or isn't signed in; None when an agent run can start. Checked before starting a job that
+    can only run through the harness, so it is refused at once instead of failing in Settings → Jobs."""
     state, detail = connection_state()
     if state == "missing":
-        return f"{what} runs through Claude Code, which isn't available here: {detail}"
+        return f"{what} runs through the agent harness: {detail}"
     if state == "signed_out":
-        return f"{what} runs through Claude Code, which isn't signed in on this server: {SIGN_IN_STEPS}"
+        return f"{what} runs through the agent harness, which isn't signed in on this server: {SIGN_IN_STEPS}"
     return None
 
 

@@ -1,7 +1,7 @@
 # MCP server for coding agents
 
 The server also speaks the [Model Context Protocol](https://modelcontextprotocol.io), so coding agents
-(Claude Code, Codex, T3 Code, Cursor, …) can reach all of your research while they work: the library and
+(Codex, Claude Code, T3 Code, Cursor, …) can reach all of your research while they work: the library and
 its full texts, your Zotero/alphaXiv highlights, notes, Google Docs and LaTeX sources (docs/SOURCES.md),
 BibTeX, and the daily brief, and save what they find back as notes. It is the same process and database as
 the web app — nothing extra to run.
@@ -69,5 +69,5 @@ additions and status changes are pushed to alphaXiv when two-way sync is on (`ad
 the papers it adds); project membership changes go to a linked Zotero collection. `save_note` only edits
 notes (origin `mcp`); documents mirrored from Drive, git or Zotero are read-only. Nothing is ever written to
 Google Drive, Overleaf or Zotero notes. `discover_papers`,
-`get_paper_overview` and `ask_paper` use the server's claude runs (at most 2 at once); they wait up to 60 s
-for a free one, then return a "claude is busy — try again in a minute" error.
+`get_paper_overview` and `ask_paper` use the server's agent runs (at most 2 at once); they wait up to 60 s
+for a free one, then return a "the agent is busy — try again in a minute" error.

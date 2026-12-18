@@ -5,7 +5,7 @@ They are read-only here and replaced by each source's next sync. Each paper's an
 as plain text in papers.annotations, a papers_fts column, so library search finds a paper by what the
 user highlighted or wrote about it.
 
-alphaXiv has no API of its own here: `list_annotated_papers` and `get_paper_notes` go through the claude
+alphaXiv has no API of its own here: `list_annotated_papers` and `get_paper_notes` go through the agent
 relay (alphaxiv.call_tools) and return text, parsed by parse_annotated_list / parse_alphaxiv_notes.
 """
 
@@ -26,7 +26,7 @@ from .models import PaperAnnotation
 log = logging.getLogger(__name__)
 
 ALPHAXIV_PAGE_SIZE = 25
-NOTES_BATCH = 8                 # get_paper_notes calls per claude session
+NOTES_BATCH = 8                 # get_paper_notes calls per agent run
 STATE_KEY = "alphaxiv_notes"
 MAX_PAGES = 40
 

@@ -135,7 +135,7 @@ def test_call_tools_connector_unavailable(fake_claude, mcp, error, expect):
     with pytest.raises(alphaxiv.AlphaxivUnavailable) as ei:
         alphaxiv.call_tools([("list_library", {"include_papers": True})])
     msg = str(ei.value)
-    assert msg.startswith("alphaXiv connector unavailable to claude on this server") and expect in msg
+    assert msg.startswith("alphaXiv connector unavailable to the agent harness on this server") and expect in msg
     assert len(fake_claude.calls) == 1  # no pointless retry
 
 

@@ -3,10 +3,10 @@ whose files are mirrored into `documents`, read-only here, by the `sources_sync`
 
 Nothing is pulled unless the user added that folder/file/repository as a source.
 
-Google Drive (drive.py, through the server's claude and its Google Drive connector):
+Google Drive (drive.py, through the agent harness on the server and its Google Drive connector):
   a folder source lists everything under the folder (subfolders included); a file source is that one file.
-  A file is (re)read only when it is new or its `modifiedTime` / title changed (several reads per claude
-  session); documents of files gone from the listing are deleted. kind 'gdoc' (Google-native) or 'file',
+  A file is (re)read only when it is new or its `modifiedTime` / title changed (several reads per agent
+  run); documents of files gone from the listing are deleted. kind 'gdoc' (Google-native) or 'file',
   format 'text', url = Drive's viewUrl, modified_at = modifiedTime. At most MAX_DRIVE_FILES per source
   (the most recently modified). A file that can't be read is skipped (its previous copy is kept) and
   named in the source's last_error; the sync still counts as succeeded. Like git documents, each Drive
@@ -60,7 +60,7 @@ Progress = Callable[[str], None]
 
 MAX_DRIVE_FILES = 500
 DRIVE_READ_BATCH = 8
-DRIVE_SYNC_TIMEOUT_S = 300.0         # per claude session in the job
+DRIVE_SYNC_TIMEOUT_S = 300.0         # per agent run in the job
 DRIVE_CREATE_TIMEOUT_S = 90.0        # metadata lookup while the user waits on POST /api/sources
 INTERACTIVE_SLOT_WAIT_S = 20.0       # same as alphaxiv.INTERACTIVE_SLOT_WAIT_S
 
@@ -322,13 +322,14 @@ def create_source(req: DocSourceCreate, *, slot_wait_s: float = INTERACTIVE_SLOT
     """Add a source (it is not synced here; see submit).
 
     Raises ValueError (invalid input; SourceExists for a duplicate), LookupError (unknown project), and for
-    Drive DriveBusy / DriveError when the metadata lookup through claude could not run.
+    Drive DriveBusy / DriveError when the metadata lookup through the agent harness could not run.
     """
     _check_project(req.project_id)
     token: str | None = None
     if req.kind == "gdrive":
         if (req.token or "").strip():
-            raise ValueError("a token applies to git sources only; Drive is reached through the server's claude")
+            raise ValueError("a token applies to git sources only; Drive is reached through the agent harness on "
+                             "the server")
         file_id, hint = drive.parse_ref(req.ref)
         try:
             meta = drive.file_metadata(file_id, timeout_s=DRIVE_CREATE_TIMEOUT_S, slot_wait_s=slot_wait_s)
@@ -336,7 +337,7 @@ def create_source(req: DocSourceCreate, *, slot_wait_s: float = INTERACTIVE_SLOT
             what = {"folder": "folder", "file": "file"}.get(hint or "", "file or folder")
             raise ValueError(
                 f"Google Drive could not open that {what}: check the link, and that the Google account "
-                f"connected to claude on this server can open it ({e})"
+                f"connected to the agent harness on this server can open it ({e})"
             ) from None
         if meta.trashed:
             raise ValueError(f"{meta.title!r} is in the Drive trash")

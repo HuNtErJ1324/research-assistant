@@ -1,8 +1,9 @@
 """alphaXiv endpoints (docs/API.md "alphaXiv"): AI overview, Ask this paper, discovery search/feeds, save.
 
-Bridge failures map to 503 when claude / the alphaXiv connector is unavailable on the server (the
-detail says how to fix it) or claude is busy with other runs (with Retry-After; the synchronous routes wait
-only alphaxiv.INTERACTIVE_SLOT_WAIT_S for a free claude slot), and 502 for other upstream failures.
+Bridge failures map to 503 when the agent harness / the alphaXiv connector is unavailable on the server
+(the detail says how to fix it) or the agent is busy with other runs (with Retry-After; the synchronous
+routes wait only alphaxiv.INTERACTIVE_SLOT_WAIT_S for a free agent slot), and 502 for other upstream
+failures.
 """
 
 from __future__ import annotations
@@ -79,7 +80,7 @@ def ask(paper_id: str, req: AskRequest) -> PaperQAStarted:
         qa = alphaxiv.ask_paper(pid, question)
     except LookupError as e:
         raise HTTPException(404, str(e)) from e
-    except alphaxiv.AlphaxivError as e:   # claude missing or signed out: nothing was started
+    except alphaxiv.AlphaxivError as e:   # harness missing or signed out: nothing was started
         raise _bridge_error(e) from e
     row = alphaxiv.get_qa(qa.id) or {}
     return PaperQAStarted(**qa.model_dump(), job_id=row.get("job_id"))

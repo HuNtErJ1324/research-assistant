@@ -407,7 +407,7 @@ def test_refresh_claude_failure_keeps_data(gh_api, fake_claude):
     connect_pat()
     fake_claude.queue(ClaudeRun(ok=False, error="claude run ended with error_max_turns: "))
     j = jobs.get_job(jobs.submit("github_refresh"))
-    assert j["status"] == "failed" and "summarising with claude failed" in j["error"]
+    assert j["status"] == "failed" and "summarising with the agent failed" in j["error"]
     r = rows()
     assert len(r) == 5 and all(p["summary"] is None for p in r.values())
     assert github.get_status().last_refresh_at is not None

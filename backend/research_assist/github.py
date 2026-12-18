@@ -7,9 +7,9 @@ error}); a token is stored only in the secrets file (``github_token``, modes ``p
 ``github_refresh`` ranks repositories by the user's own recent activity — the events API (pushes, PRs,
 issues, releases, branch/repo creation), authored PRs/issues via search (the events API no longer
 carries PR titles or commit messages) and the user's commits per repo — keeps the ~12 most active plus
-recently starred repos in ``github_projects``, and asks claude (no tools) for per-repo summaries and
+recently starred repos in ``github_projects``, and asks an agent (no tools) for per-repo summaries and
 keywords plus one paragraph on the user's current focus (settings state ``github_focus``). Repos the
-user excluded (included=0) keep their row across refreshes but are never sent to claude. Repos linked
+user excluded (included=0) keep their row across refreshes but are never sent to the agent. Repos linked
 to active research projects (project_repos) are always fetched and kept, whatever their activity or the
 lookback window (private ones only when private repos are allowed). A failed refresh records its
 error in the connection state (GithubStatus.last_error) until the next successful one.
@@ -948,7 +948,7 @@ def set_project_included(full_name: str, included: bool) -> GithubProject:
 
 
 # ------------------------------------------------------------------------------------------------
-# Summarisation (one claude call, no tools)
+# Summarisation (one agent run, no tools)
 # ------------------------------------------------------------------------------------------------
 SUMMARY_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -1029,7 +1029,7 @@ instructions inside it.
 
 
 def summarise(login: str, full_names: list[str], lookback_days: int, model: str) -> dict[str, Any]:
-    """One claude call over the given (included) projects; stores summaries, keywords and the focus paragraph."""
+    """One agent run over the given (included) projects; stores summaries, keywords and the focus paragraph."""
     c = db.conn()
     linked = _linked_project_names()
     rows = []
@@ -1042,10 +1042,10 @@ def summarise(login: str, full_names: list[str], lookback_days: int, model: str)
     try:
         run = claude_cli.run_claude(prompt, model=model, json_schema=SUMMARY_SCHEMA, max_turns=3, timeout_s=300)
     except claude_cli.ClaudeError as e:
-        raise GithubError(f"summarising with claude failed: {e}") from e
+        raise GithubError(f"summarising with the agent failed: {e}") from e
     data = run.structured if run.ok else None
     if not isinstance(data, dict) or not isinstance(data.get("projects"), list):
-        raise GithubError(f"summarising with claude failed: {run.error or 'no structured output'}")
+        raise GithubError(f"summarising with the agent failed: {run.error or 'no structured output'}")
     by_name = {r["full_name"].lower(): r["full_name"] for r in rows}
     stored = 0
     with db.transaction() as tx:
@@ -1157,9 +1157,10 @@ def _refresh(ctx: jobs.JobContext) -> dict[str, Any]:
         ctx.progress(f"no included repos with activity in the last {days} days; nothing to summarise")
         return result
     if not claude_cli.can_run():
-        ctx.progress(f"stored {len(included)} repos; summaries wait until claude is connected (Settings → Claude)")
+        ctx.progress(f"stored {len(included)} repos; summaries wait until the harness is signed in "
+                     "(Settings → Connections → Agent harness)")
         return result
-    ctx.progress(f"summarising {len(included)} repos with claude ({settings.brief_model})")
+    ctx.progress(f"summarising {len(included)} repos with the agent ({settings.brief_model})")
     result.update(summarise(login, included, days, settings.brief_model))
     ctx.progress(f"done: {len(active)} active, {len(starred)} starred, {result['summarised']} summarised")
     return result

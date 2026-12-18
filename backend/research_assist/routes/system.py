@@ -25,9 +25,9 @@ TRIGGERABLE = {
     "zotero_sync", "zotero_push", "bibtex_fill",
     "fulltext", "passages_embed", "alphaxiv_notes_sync", "sources_sync",
 }
-# Kinds that only run through claude (what each does, for the refusal): refused with 503 and what to do while
-# claude is missing or signed out, instead of starting a job that can only fail. The brief has a fallback
-# without claude, and github_refresh only skips its summaries.
+# Kinds that only run through the agent harness (what each does, for the refusal): refused with 503 and what
+# to do while the harness is missing or signed out, instead of starting a job that can only fail. The brief
+# has a fallback without the agent, and github_refresh only skips its summaries.
 NEEDS_CLAUDE = {
     "alphaxiv_sync": "alphaXiv sync",
     "alphaxiv_outbox": "Pushing changes to alphaXiv",
@@ -139,8 +139,9 @@ def clear_demo() -> DemoClearResult:
 
 @router.post("/claude/check", response_model=ClaudeStatus)
 def check_claude() -> ClaudeStatus:
-    """Ask claude again whether it is signed in (Settings → Claude → Check again). When it is and the last
-    alphaXiv run failed, start an alphaXiv sync to test the connector (its job id comes back)."""
+    """Ask the harness again whether it is signed in (Settings → Connections → Agent harness → Check
+    again). When it is and the last alphaXiv run failed, start an alphaXiv sync to test the connector (its
+    job id comes back)."""
     status = _claude_status(refresh=True)
     if status.state == "no_connector" and "alphaxiv_sync" in jobs.registered_kinds():
         status.job_id = jobs.submit("alphaxiv_sync", trigger="manual")

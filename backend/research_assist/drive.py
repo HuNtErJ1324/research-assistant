@@ -1,4 +1,4 @@
-"""Google Drive through the server's headless `claude -p` and its claude.ai Google Drive connector.
+"""Google Drive through the agent harness (headless `claude -p`) and its claude.ai Google Drive connector.
 
 Same bridge pattern as alphaXiv (docs/ARCHITECTURE.md "Why `claude -p` for alphaXiv"): a cheap model is
 told to make specific Drive tool calls (`mcp__claude_ai_Google_Drive__*`) with exact JSON arguments; the
@@ -18,9 +18,9 @@ Tools used and their observed results (JSON text):
   <file> = {"id", "title", "mimeType", "modifiedTime", "parentId", "trashed", "viewUrl", ...}
 
 Errors:
-  DriveError        base class (the bridge failed: unexpected output, a call claude didn't make, ...)
-  DriveUnavailable  claude or its Google Drive connector can't be used on this server (actionable message)
-  DriveBusy         (a DriveUnavailable) every claude slot stayed taken; retry shortly
+  DriveError        base class (the bridge failed: unexpected output, a call the agent didn't make, ...)
+  DriveUnavailable  the harness or its Google Drive connector can't be used on this server (actionable message)
+  DriveBusy         (a DriveUnavailable) every agent slot stayed taken; retry shortly
   DriveToolError    a Drive tool itself returned an error (file not found, no access, ...)
 """
 
@@ -63,10 +63,10 @@ MAX_PAGES = 30                 # safety stop for runaway pagination (3000 entrie
 DEFAULT_TIMEOUT_S = 300.0
 
 CONNECTOR_HELP = (
-    "Google Drive connector unavailable to claude on this server: run `claude` once on the server as the "
-    "user that runs Research Assist (in Docker: `docker compose exec -it research-assist claude`), sign in "
-    "with the claude.ai account that has the Google Drive connector enabled (claude.ai → Settings → "
-    "Connectors → Google Drive), then retry"
+    "Google Drive connector unavailable to the agent harness on this server: run `claude` (Claude Code, "
+    "the harness) once on the server as the user that runs Research Assist (in Docker: `docker compose "
+    "exec -it research-assist claude`), sign in with the claude.ai account that has the Google Drive "
+    "connector enabled (claude.ai → Settings → Connectors → Google Drive), then retry"
 )
 
 _ID_RE = re.compile(r"^[A-Za-z0-9_-]{10,200}$")
@@ -75,15 +75,15 @@ _FILE_PATH = re.compile(r"/(?:document|spreadsheets|presentation|file|drawings|f
 
 
 class DriveError(RuntimeError):
-    """A Google Drive operation through claude failed."""
+    """A Google Drive operation through the agent harness failed."""
 
 
 class DriveUnavailable(DriveError):
-    """claude or its Google Drive connector can't be used on this server."""
+    """The harness or its Google Drive connector can't be used on this server."""
 
 
 class DriveBusy(DriveUnavailable):
-    """claude is busy with other runs (every slot stayed taken); retry shortly."""
+    """The agent is busy with other runs (every slot stayed taken); retry shortly."""
 
 
 class DriveToolError(DriveError):
@@ -190,9 +190,9 @@ def _run_relay(
             slot_wait_s=slot_wait_s,
         )
     except claude_cli.ClaudeBusy as e:
-        raise DriveBusy(f"{e} (Google Drive is reached through claude)") from e
+        raise DriveBusy(f"{e} (Google Drive is reached through the agent harness)") from e
     except claude_cli.ClaudeError as e:
-        raise DriveUnavailable(f"could not run claude for Google Drive: {e}") from e
+        raise DriveUnavailable(f"could not run the agent harness for Google Drive: {e}") from e
     log.info(
         "Drive relay: %d call(s) requested, %d made, ok=%s, %.1fs, $%.4f",
         len(calls), len(run.tool_calls), run.ok, (run.duration_ms or 0) / 1000, run.cost_usd or 0.0,
@@ -202,7 +202,7 @@ def _run_relay(
         status = next((s for n, s in run.mcp_status.items() if "drive" in n.lower()), None)
         detail = f" (connector status: {status})" if status else ""
         if run.error:
-            detail += f" (claude: {run.error[:300]})"
+            detail += f" (harness: {run.error[:300]})"
         raise DriveUnavailable(CONNECTOR_HELP + detail)
     return run
 
@@ -215,10 +215,10 @@ def call_tools(
     strict: bool = True,
     model: str | None = None,
 ) -> list[ToolCall]:
-    """Make several Drive tool calls in ONE claude session; results are aligned with `calls`.
+    """Make several Drive tool calls in ONE agent run; results are aligned with `calls`.
 
-    Names may be short ("search_files") or full. Calls claude didn't make with exactly the requested
-    arguments are retried once in a new session; identical requests are made once. A result that is the
+    Names may be short ("search_files") or full. Calls the agent didn't make with exactly the requested
+    arguments are retried once in a new run; identical requests are made once. A result that is the
     CLI's "<persisted-output>" preview is an error, never data.
 
     strict=True raises DriveToolError when a tool returned an error and DriveError when a call is still
@@ -247,25 +247,25 @@ def call_tools(
                 used.add(tc.id)
         for t in run.tool_calls:
             if t.name.startswith(PREFIX) and t.id not in used:
-                log.warning("claude made an unrequested/mismatched call %s %s", t.name, _canon(t.input)[:300])
+                log.warning("the agent made an unrequested/mismatched call %s %s", t.name, _canon(t.input)[:300])
         pending = [k for k in pending if k not in results]
         last_error = run.error
         if not pending:
             break
         if attempt == 1:
-            log.warning("claude missed %d of the requested Drive call(s); retrying them once", len(pending))
+            log.warning("the agent missed %d of the requested Drive call(s); retrying them once", len(pending))
 
     out: list[ToolCall] = []
     for n, a in requested:
         short = n.removeprefix(PREFIX)
         tc = results.get(_call_key(n, a))
         if tc is not None and not tc.is_error and claude_cli.is_persisted_preview(tc.result_text):
-            msg = f"Drive {short} result was too large: claude passed on only a preview of it"
+            msg = f"Drive {short} result was too large: the agent passed on only a preview of it"
             if strict:
                 raise DriveError(msg)
             tc = ToolCall(id=tc.id, name=n, input=a, result_text=msg, is_error=True)
         if tc is None:
-            msg = f"claude did not make the requested Drive call {short}"
+            msg = f"the agent did not make the requested Drive call {short}"
             if last_error:
                 msg += f" ({last_error[:300]})"
             if strict:
@@ -317,7 +317,7 @@ def list_folder(
 ) -> list[DriveFile]:
     """Every non-trashed file anywhere under the folder (subfolders included), most recently modified first.
 
-    One claude session per page of PAGE_SIZE. Stops early once `max_supported` readable files were seen.
+    One agent run per page of PAGE_SIZE. Stops early once `max_supported` readable files were seen.
     """
     if not _ID_RE.match(folder_id):
         raise ValueError(f"invalid Drive folder id {folder_id!r}")
@@ -387,7 +387,7 @@ def content_text(raw: str) -> str:
 def read_files(
     file_ids: list[str], *, timeout_s: float = DEFAULT_TIMEOUT_S, slot_wait_s: float | None = None,
 ) -> dict[str, str | DriveToolError]:
-    """Read several files in one claude session: {file id: text, or the DriveToolError for that file}.
+    """Read several files in one agent run: {file id: text, or the DriveToolError for that file}.
 
     Raises DriveUnavailable / DriveBusy when the session itself can't run.
     """

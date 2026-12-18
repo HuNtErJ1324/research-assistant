@@ -7,7 +7,7 @@ Job 'brief' (args {date?: 'YYYY-MM-DD', force?: bool}):
   2. Preconditions: first alphaXiv sync when the library is empty; interests.ensure_seeded().
   3. build_context(date): deterministic JSON about the user (interests, research projects, GitHub
      repos, reading state, feedback, the backlog ranked by fit). It is everything the agent knows.
-  4. One `claude -p` agent run (settings.brief_model, read-only alphaXiv tools, OUTPUT_SCHEMA).
+  4. One agent run (settings.brief_model, read-only alphaXiv tools, OUTPUT_SCHEMA).
   5. Every paper id is verified: library ids must exist; other ids must be real arXiv papers whose title
      matches the agent's (else arXiv title search, else dropped). New papers enter the library as
      'inbox' (source 'brief') and get embedded.
@@ -1262,8 +1262,8 @@ def _search_warning(run: claude_cli.ClaudeRun) -> str | None:
         return None
     if claude_cli.alphaxiv_connected(run) is False:
         return (f"alphaXiv was not connected for this run (status: {_connector_status(run)}), so no new papers "
-                "were searched. Reconnect the alphaXiv connector for the server's claude login (claude.ai → "
-                "Settings → Connectors → alphaXiv), then regenerate.")
+                "were searched. Reconnect the alphaXiv connector for the account the agent harness is signed in "
+                "to (claude.ai → Settings → Connectors → alphaXiv), then regenerate.")
     return "No alphaXiv search succeeded in this run, so no new papers were searched. Regenerate to try again."
 
 
@@ -1309,8 +1309,9 @@ def _generate(ctx: jobs.JobContext, brief_id: int, date: str) -> dict[str, Any]:
     state, detail = claude_cli.connection_state()
     if state in ("missing", "signed_out"):
         # No agent to ask: go straight to the backlog brief instead of a run that can only fail.
-        run, error = None, ("Claude isn't connected (Settings → Claude)" if state == "signed_out"
-                            else "the claude CLI isn't installed on this server") + ", so no new papers were searched"
+        run, error = None, ("the harness isn't signed in (Settings → Connections → Agent harness)"
+                            if state == "signed_out" else "the harness isn't installed on this server"
+                            ) + ", so no new papers were searched"
         ctx.log(f"skipping the AI writer: {detail}")
     else:
         run, error = _run_agent(ctx, context, settings.brief_model)

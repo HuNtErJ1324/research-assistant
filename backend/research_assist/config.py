@@ -19,7 +19,7 @@ Environment variables (all optional; a ``.env`` file at the repo root is loaded 
   RA_PUBLISHED_PORT    the host port compose publishes; only for the address printed at startup (launcher.py)
   RA_DEMO=0            don't seed the sample library into an empty database on startup
   RA_MODELS_DIR        embedding model cache                            (default: <data dir>/models)
-  RA_CLAUDE_BIN        claude CLI used for alphaXiv + AI features       (default: `claude` on PATH)
+  RA_CLAUDE_BIN        agent harness CLI (Claude Code) for alphaXiv + AI features (default: `claude` on PATH)
   RA_GH_BIN            gh CLI used for the "use this server's gh login" GitHub mode (default: `gh` on PATH)
   RA_TAILSCALE_BIN     tailscale CLI, asked for this node's tailnet name/owner (default: `tailscale` on PATH)
   RA_GITHUB_CLIENT_ID  GitHub OAuth app client id; enables "Sign in with GitHub" (device flow)
@@ -152,7 +152,7 @@ class Config:
 
     @property
     def claude_workdir(self) -> Path:
-        """Empty working directory for headless claude runs (no CLAUDE.md, no project files)."""
+        """Empty working directory for headless agent runs (no CLAUDE.md, no project files)."""
         return self.data_dir / "claude-workdir"
 
     @property

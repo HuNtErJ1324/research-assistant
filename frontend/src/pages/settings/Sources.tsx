@@ -333,7 +333,7 @@ export function AddSourceForm({
   const [token, setToken] = useState("");
   const [project, setProject] = useState<string>(projectId != null ? String(projectId) : "");
   const [touched, setTouched] = useState(false);
-  // Drive is read through the server's Claude: adding a Drive source can only fail while it can't run.
+  // Drive is read through the server's agent harness: adding a Drive source can only fail while it can't run.
   const claudeBlocked = useClaudeBlocked();
   const driveBlocked = kind === "gdrive" ? claudeBlocked : null;
 
@@ -403,7 +403,7 @@ export function AddSourceForm({
           </label>
           <p className="muted small">
             A folder brings in its Docs, Slides, Sheets, PDFs, Word and text files (subfolders included); a link to one
-            Doc brings in just that. Read through the server's Claude connection to Google Drive.
+            Doc brings in just that. Read through the server's agent harness and its Google Drive connector.
           </p>
           {driveBlocked && <ConnectClaude state={driveBlocked} what="Google Drive is read" />}
         </>

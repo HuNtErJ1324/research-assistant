@@ -19,14 +19,14 @@ Paper ids may contain `/` (old arXiv ids): clients `encodeURIComponent` them; th
 | GET `/api/health` | | `{ok, version}` |
 | GET `/api/me` | | *Me* (`via`: how this request got in; `auth`: the server's `RA_AUTH` mode) |
 | GET `/api/status` | | *SystemStatus* (`auth_mode`; `claude`: *ClaudeStatus* `missing`\|`signed_out`\|`no_connector`\|`ready`; `in_container`; `demo`: *DemoStatus* while the sample library is loaded, else null) |
-| POST `/api/claude/check` | | *ClaudeStatus*: asks `claude auth status` again; when claude is signed in but the alphaXiv connector failed last time, starts an `alphaxiv_sync` to test it (`job_id`) |
+| POST `/api/claude/check` | | *ClaudeStatus*: asks the harness again (`claude auth status`); when the harness is signed in but the alphaXiv connector failed last time, starts an `alphaxiv_sync` to test it (`job_id`) |
 | POST `/api/demo/seed` | | *DemoSeedResult*: loads the sample library (demo.py) and starts `embed` / `passages_embed` for it; 409 while it is loaded |
 | POST `/api/demo/clear` | | *DemoClearResult*: removes the sample library (demo.py), keeping papers alphaXiv, Zotero or your own projects also have (`kept`) |
 | GET `/api/settings` | | *AppSettings* |
 | PUT `/api/settings` | *SettingsPatch* (partial) | *AppSettings*; a new `timezone` also re-dates a loaded sample library (`demo.follow_timezone`) |
 | GET `/api/jobs?limit=&kind=&status=` | | *Job*[] newest first |
 | GET `/api/jobs/{id}` | | *Job* |
-| POST `/api/jobs/{kind}` | | *Job* (202): the kind's queued job if one is waiting, else a new one (queued behind a running job of that kind, which it follows). kinds: `alphaxiv_sync`, `alphaxiv_outbox`, `enrich`, `embed`, `github_refresh`, `interests_seed`, `interests_suggest`, `brief`, `maintenance`, `zotero_sync`, `zotero_push`, `bibtex_fill`, `fulltext`, `passages_embed`, `alphaxiv_notes_sync`, `sources_sync`. Kinds that only run through claude (`alphaxiv_sync`, `alphaxiv_outbox`, `alphaxiv_notes_sync`, `interests_seed`, `interests_suggest`) answer **503** with what to do, and start nothing, while claude is missing or not signed in. `fulltext` started here also fetches the sample library's PDFs (`include_sample`) |
+| POST `/api/jobs/{kind}` | | *Job* (202): the kind's queued job if one is waiting, else a new one (queued behind a running job of that kind, which it follows). kinds: `alphaxiv_sync`, `alphaxiv_outbox`, `enrich`, `embed`, `github_refresh`, `interests_seed`, `interests_suggest`, `brief`, `maintenance`, `zotero_sync`, `zotero_push`, `bibtex_fill`, `fulltext`, `passages_embed`, `alphaxiv_notes_sync`, `sources_sync`. Kinds that only run through the agent harness (`alphaxiv_sync`, `alphaxiv_outbox`, `alphaxiv_notes_sync`, `interests_seed`, `interests_suggest`) answer **503** with what to do, and start nothing, while the harness is missing or not signed in. `fulltext` started here also fetches the sample library's PDFs (`include_sample`) |
 
 ## Papers (`routes/papers.py`, core)
 | method & path | body / query | response |
@@ -54,14 +54,14 @@ otherwise HTML-escaped.
 | method & path | body / query | response |
 |---|---|---|
 | GET `/api/papers/{id}/overview` | `refresh=true` to refetch | *Overview* (fetches from alphaXiv on first call, ~10 s; 404 if alphaXiv has no report; concurrent requests for one paper share one fetch) |
-| POST `/api/papers/{id}/ask` | *AskRequest* | *PaperQA* with status `running` (answer appears in `GET /api/papers/{id}`'s `qa`, or poll the job: `PaperQA` fields + `job_id`). A server restart fails questions still `running` at startup. **503**, recording nothing, while claude is missing or not signed in |
+| POST `/api/papers/{id}/ask` | *AskRequest* | *PaperQA* with status `running` (answer appears in `GET /api/papers/{id}`'s `qa`, or poll the job: `PaperQA` fields + `job_id`). A server restart fails questions still `running` at startup. **503**, recording nothing, while the harness is missing or not signed in |
 | POST `/api/discover` | *DiscoverRequest* | *DiscoverResponse* (synchronous, 10–40 s; cached 6 h per request) |
 | GET `/api/discover/feed?kind=hot\|for_you&limit=30` | | *DiscoverResponse* (ids enriched with arXiv metadata; one fetch of 200 ids per kind, cached 1 h, serves every `limit`) |
 | POST `/api/discover/save` | `{arxiv_id, status?: "to_read", push_to_alphaxiv?: true}` | *PaperDetail* — adds a discovered paper to the library |
 
-At most 2 claude runs go at once (e.g. the brief and a question). The synchronous routes above (overview,
+At most 2 agent runs go at once (e.g. the brief and a question). The synchronous routes above (overview,
 discover, feed) wait at most 20 s for one to finish, then answer **503** with `Retry-After: 30` and a
-"claude is busy" detail instead of hanging.
+"the agent is busy" detail instead of hanging.
 
 ## Briefs (`routes/briefs.py`)
 | method & path | body | response |

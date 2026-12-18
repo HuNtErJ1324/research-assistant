@@ -23,13 +23,14 @@ the background jobs and scheduler and the MCP server on one port (8484). Ways to
                 │         │             │                    └── fastembed bge-small (data/models)
                 │         │             └─ arXiv API (metadata, public)
                 │         └─ GitHub REST API (token from `gh auth token` / PAT / OAuth device flow)
-                └─ `claude -p` subprocesses (claude_cli.py) ── claude.ai alphaXiv connector (MCP)
+                └─ agent harness: `claude -p` (claude_cli.py) ── claude.ai alphaXiv connector (MCP)
 ```
 
 ## Why `claude -p` for alphaXiv
-The alphaXiv MCP server (`https://api.alphaxiv.org/mcp/v1`) is connected to the user's claude.ai
-account. A headless `claude -p` on this host inherits that connector, so the app reaches alphaXiv with
-no extra OAuth. Two usage patterns:
+The AI features are agent runs in the agent harness (Claude Code's CLI), driven by `claude_cli.py`. The
+alphaXiv MCP server (`https://api.alphaxiv.org/mcp/v1`) is connected to the claude.ai account the harness
+is signed in to, and a headless `claude -p` on this host inherits that connector, so the app reaches
+alphaXiv with no extra OAuth. Two usage patterns:
 
 1. **Bridge (deterministic data):** a cheap model (`bridge_model`, default haiku) is told to call specific
    alphaXiv tools with exact arguments; the app reads the **raw tool results** from the stream
@@ -42,14 +43,14 @@ no extra OAuth. Two usage patterns:
    `qa_model`) a tool allowlist and a JSON schema, and use `ClaudeRun.structured`.
 
 See `claude_cli.py` docstring for the verified CLI behaviour (flags that must NOT be used, etc.).
-Nothing starts claude while `claude_cli.connection_state()` says it is missing or signed out: alphaXiv calls
-and "Ask this paper" fail at once with what to do (`alphaxiv.require_claude`), and so does starting a job that
-only runs through claude by hand (`POST /api/jobs/{kind}`, `routes/system.NEEDS_CLAUDE`, 503 from
-`claude_cli.unavailable_reason`), so no job is left to fail. Pushes stay queued until the scheduler sees a
-signed-in claude. The web app shows "Connect Claude" in place of those actions (Discover, AI overview, Ask
-this paper, Settings → alphaXiv Sync now, Interests' Suggest updates and Seed from library, adding a Google
-Drive source).
-At most 2 claude processes run at once; `run_claude(slot_wait_s=…)` bounds the wait for a free slot
+Nothing starts the harness while `claude_cli.connection_state()` says it is missing or signed out:
+alphaXiv calls and "Ask this paper" fail at once with what to do (`alphaxiv.require_claude`), and so does
+starting a job that only runs through the harness by hand (`POST /api/jobs/{kind}`,
+`routes/system.NEEDS_CLAUDE`, 503 from `claude_cli.unavailable_reason`), so no job is left to fail. Pushes
+stay queued until the scheduler sees a signed-in harness. The web app shows "Set up the agent harness" in
+place of those actions (Discover, AI overview, Ask this paper, Settings → alphaXiv Sync now, Interests'
+Suggest updates and Seed from library, adding a Google Drive source).
+At most 2 harness processes run at once; `run_claude(slot_wait_s=…)` bounds the wait for a free slot
 (it counts against `timeout_s`; default half of it) and raises `ClaudeBusy` after it. Request handlers
 wait 20 s (`alphaxiv.INTERACTIVE_SLOT_WAIT_S`), background jobs longer.
 
@@ -99,13 +100,13 @@ Push (outbox job, only when `alphaxiv_two_way_sync`): local status changes enque
 Want to read; `reading` → in Reading, removed from Want to read; `done` → in Completed, removed from Want
 to read & Reading; `archived` → removed from Want to read & Reading (custom folders untouched); `inbox` →
 nothing. Papers without an arXiv id or alphaXiv id are skipped (op marked done with a note). Each batch
-takes two claude sessions: (1) the saves, plus `list_library` with `paper_ids_or_urls` for the papers that
+takes two agent runs: (1) the saves, plus `list_library` with `paper_ids_or_urls` for the papers that
 must leave folders (the local mirror can be hours old: a paper marked Completed on the phone since the
 last pull must still leave Completed); (2) the removals, only from folders alphaXiv reported, and only for
 papers whose saves all succeeded (a failed save never leaves a paper in no folder; its op is retried).
 That answer replaces the papers' mirror rows; after a successful push `remote_status` is derived from the
 resulting membership, so the next pull sees no remote change. A failed session counts an attempt on each op
-of the batch (after 5 an op is `failed`), except `AlphaxivBusy` (every claude slot taken): nothing was
+of the batch (after 5 an op is `failed`), except `AlphaxivBusy` (every harness slot taken): nothing was
 tried, so the ops stay pending uncounted for the next run.
 
 ## Module ownership and interfaces
@@ -135,7 +136,7 @@ set_status(paper_id, status, *, origin: str = "ui", reading_dates: bool = True) 
     # and settings.alphaxiv_two_way_sync and the paper has an arxiv_id/alphaxiv_id → enqueue_alphaxiv(paper_id, "set_status", {"status": status})
 update_paper(paper_id, patch: PaperPatch, *, origin: str = "ui") -> PaperDetail
 record_event(paper_id, kind, from_value, to_value, origin) -> None
-enqueue_alphaxiv(paper_id, op, args) -> None    # supersedes older pending ops with same (paper_id, op); submits job 'alphaxiv_outbox' if registered and claude can run
+enqueue_alphaxiv(paper_id, op, args) -> None    # supersedes older pending ops with same (paper_id, op); submits job 'alphaxiv_outbox' if registered and the harness can run
 library_ids(statuses=("to_read","reading","done","archived")) -> set[str]
 
 # embeddings.py  (fastembed "BAAI/bge-small-en-v1.5", cache in config.models_dir; degrade gracefully if unavailable)
@@ -170,7 +171,7 @@ access_token() -> str           # RA_TOKEN, else one generated into the secrets 
 # alphaxiv.py
 class AlphaxivError(RuntimeError)
 call_tools(calls: list[tuple[str, dict]], *, model: str | None = None, timeout_s: float = 300) -> list[ToolCall]
-    # ONE claude session that makes all calls (in parallel where possible); returns results aligned with
+    # ONE agent run that makes all calls (in parallel where possible); returns results aligned with
     # `calls`; verifies each tool was called with exactly the requested args (retry once otherwise);
     # raises AlphaxivError if the connector is unavailable or a call is missing/errored.
 call_tool(short_name, args, **kw) -> str
@@ -193,7 +194,7 @@ is_connected() -> bool; connected_login() -> str | None; get_status() -> GithubS
 get_token() -> str | None                     # per mode: `gh auth token` (cached 10 min) | secret 'github_token'
 active_projects(included_only=True) -> list[dict]   # for the brief: full_name, summary, keywords, description, last_activity_at
 focus_summary() -> str | None                 # paragraph: what the user is working on now
-# job 'github_refresh' — fetch activity, summarise with claude (no tools), store; private repos only if settings allow
+# job 'github_refresh' — fetch activity, summarise with an agent run (no tools), store; private repos only if settings allow
 # interests.py
 list_interests(active_only: bool = False) -> list[Interest]
 ensure_seeded() -> int                         # seed from library folders/titles (+ GitHub focus) when the table is empty
@@ -235,7 +236,7 @@ Everything about the user's research beyond paper metadata, migration `011_sourc
 * `documents.py` — notes (editable, written in the app or by an MCP agent) and mirrored documents
   (read-only: standalone Zotero notes, Google Drive files, git files), linked to papers (`about` / `cites`).
 * `sources.py` + `drive.py` — job `sources_sync` (every sync_interval_hours while a source is enabled):
-  Google Drive through the claude relay's Drive connector (only the folders/files the user added), git
+  Google Drive through the agent harness's Drive connector (only the folders/files the user added), git
   repositories (Overleaf, GitHub) by shallow clone with an optional token from the secrets file.
 
 ### sample library — `demo.py` (+ `demo_data/`)
@@ -258,10 +259,10 @@ its distance in days from the day of loading; rows written after loading are lef
 `research-assist up`: builds the web app when `frontend/dist/index.html` is missing or older than any
 frontend source (`npm ci` only when `node_modules` is older than the lockfile; a Node.js older than the
 build tools need, 20.19 / 22.12, is named instead of failing mid-build), checks the port, prints the
-web and MCP addresses and which optional tools (claude, pdftotext, git) it found, opens the browser once
-`/api/health` answers, and runs uvicorn like `serve`. In the Docker image `serve` prints the host address to
-open instead (`announce_in_container`: the published port from `RA_PUBLISHED_PORT`, the MCP command and how
-to sign Claude in), once `/api/health` answers.
+web and MCP addresses and which optional tools (the agent harness, pdftotext, git) it found, opens the
+browser once `/api/health` answers, and runs uvicorn like `serve`. In the Docker image `serve` prints the
+host address to open instead (`announce_in_container`: the published port from `RA_PUBLISHED_PORT`, the
+MCP address and how to sign the harness in), once `/api/health` answers.
 
 ### mcp — `mcp_server.py` (docs/MCP.md)
 Tools for coding agents over Streamable HTTP at `/mcp`, mounted by `app.py` (`build_server()` +
@@ -325,7 +326,7 @@ Every HTTP response (SPA included) carries `X-Frame-Options: DENY` and
 ## Conventions
 * Python 3.13, type hints, `from __future__ import annotations`. Synchronous FastAPI endpoints (`def`) —
   they run in the threadpool and use `db.conn()`.
-* Long work (anything calling claude for more than a single quick bridge call, network fan-out) runs as a
+* Long work (anything calling the harness for more than one quick bridge call, network fan-out) runs as a
   job; endpoints return `Job` (202) and the UI polls `/api/jobs/{id}`. `jobs.submit` reuses a *queued*
   job of the same kind and args; a submit while one runs queues one follow-up run (it may have chosen its
   worklist before the change), and repeats coalesce into it. One job per kind runs at a time; the others

@@ -5,7 +5,7 @@ from __future__ import annotations
 from . import claude_cli, db, jobs
 
 
-@jobs.job("maintenance", "Prune old jobs, caches and headless claude transcripts; backfill metadata")
+@jobs.job("maintenance", "Prune old jobs, caches and headless agent run transcripts; backfill metadata")
 def run_maintenance(ctx: jobs.JobContext) -> dict:
     removed_sessions = claude_cli.prune_sessions(max_age_days=3)
     removed_jobs = jobs.prune_jobs(keep_days=30)

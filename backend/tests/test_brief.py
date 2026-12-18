@@ -655,7 +655,7 @@ def test_fallback_when_agent_errors(library, signals, fake_claude):
 
 
 @pytest.mark.parametrize(("bin_ok", "signed_in", "why"), [
-    (True, False, "Claude isn't connected"), (False, None, "isn't installed"),
+    (True, False, "the harness isn't signed in"), (False, None, "isn't installed"),
 ])
 def test_fallback_without_asking_claude_when_it_cannot_run(library, signals, fake_claude, monkeypatch,
                                                            bin_ok, signed_in, why):

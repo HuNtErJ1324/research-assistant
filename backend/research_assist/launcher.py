@@ -7,7 +7,7 @@ start loads the sample library (demo.py) unless RA_DEMO=0.
 
 In the Docker image `serve` uses announce_in_container() instead: uvicorn's own "running on
 http://0.0.0.0:8484" is the container's address, so once the server answers it says which address to open
-on the host (the port compose publishes, RA_PUBLISHED_PORT) and how to sign Claude in.
+on the host (the port compose publishes, RA_PUBLISHED_PORT) and how to sign the agent harness in.
 """
 
 from __future__ import annotations
@@ -151,9 +151,10 @@ def _claude_line(*, docker: bool = False) -> str:
     login = f"run `{DOCKER_CLAUDE if docker else 'claude'}`, then /login"
     return {
         "ready": "signed in (alphaXiv sync and AI features on)",
-        "no_connector": "signed in, but the alphaXiv connector failed last time (see Settings > Claude)",
+        "no_connector": "signed in, but the alphaXiv connector failed last time (see Settings > Agent harness)",
         "signed_out": f"installed, not signed in: {login} (alphaXiv and AI features are off until then)",
-        "missing": "not found: install Claude Code for alphaXiv sync and AI features (everything else works)",
+        "missing": "not found: install the harness, Claude Code, for alphaXiv sync and AI features "
+                   "(everything else works)",
     }[state]
 
 
@@ -162,7 +163,7 @@ def _tool_lines(cfg: Config) -> list[tuple[str, str]]:
 
     pdf = "found" if fulltext.pdftotext_available() else "not found: install poppler for full-text passage search"
     git = "found" if shutil.which("git") else "not found: needed only for git document sources"
-    return [("Claude", _claude_line()), ("pdftotext", pdf), ("git", git)]
+    return [("Harness", _claude_line()), ("pdftotext", pdf), ("git", git)]
 
 
 def _wait_until_up(health: str, timeout: float) -> bool:
@@ -198,8 +199,8 @@ def container_lines(cfg: Config, port: int) -> list[str]:
     mcp = cfg.public_url or f"http://127.0.0.1:{host_port}"
     lines = [
         f"Research Assist {__version__} is ready: open {base}",
-        f"  MCP        claude mcp add --transport http research-assist {mcp}/mcp",
-        f"  Claude     {_claude_line(docker=True)}",
+        f"  MCP        {mcp}/mcp (setup for each agent: docs/MCP.md)",
+        f"  Harness    {_claude_line(docker=True)}",
     ]
     if cfg.auth_mode == "token":
         lines.append("  Sign in    `docker compose exec research-assist research-assist token` prints the sign-in link")
@@ -212,7 +213,7 @@ def _announce_when_up(cfg: Config, port: int) -> None:
     try:
         lines = container_lines(cfg, port)
     except Exception as e:  # noqa: BLE001 - only a message
-        lines = [f"Research Assist is ready (could not check Claude: {e})"]
+        lines = [f"Research Assist is ready (could not check the agent harness: {e})"]
     _say()
     for line in lines:
         _say(line)
@@ -246,7 +247,7 @@ def up(cfg: Config, *, host: str, port: int, open_browser: bool, build: bool) ->
     _say()
     _say(f"Research Assist {__version__}")
     _say(f"  Web app    {base}")
-    _say(f"  MCP        claude mcp add --transport http research-assist {cfg.public_url or direct_url(host, port)}/mcp")
+    _say(f"  MCP        {cfg.public_url or direct_url(host, port)}/mcp (setup for each agent: docs/MCP.md)")
     _say(f"  Data       {cfg.data_dir}")
     for name, line in _tool_lines(cfg):
         _say(f"  {name:<10} {line}")

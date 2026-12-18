@@ -469,7 +469,7 @@ export interface DemoClearResult {
   interests: number;
 }
 
-/** Can the server use claude for alphaXiv and the AI features? */
+/** Can the server use the agent harness for alphaXiv and the AI features? */
 export interface ClaudeStatus {
   state: "missing" | "signed_out" | "no_connector" | "ready";
   detail: string | null;

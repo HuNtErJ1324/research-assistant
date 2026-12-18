@@ -1,11 +1,11 @@
 """Recurring work. A single background thread wakes every 30 s and submits due jobs.
 
 Schedules (times in the user's timezone, from AppSettings):
-  * brief            daily at brief_time                     (if brief_enabled, and claude can run or the
+  * brief            daily at brief_time                     (if brief_enabled, and the agent can run or the
                                                               backlog has papers for a fallback brief)
   * github_refresh   daily 40 minutes before brief_time      (if GitHub is connected)
-  * alphaxiv_sync    every sync_interval_hours (first run ~1 min after startup), and at once when claude
-                     becomes signed in
+  * alphaxiv_sync    every sync_interval_hours (first run ~1 min after startup), and at once when the
+                     harness becomes signed in
   * alphaxiv_outbox  every 10 minutes while outbox items are pending (status changes also submit it directly)
   * zotero_sync      every sync_interval_hours while Zotero is connected (first run ~3 min after startup)
   * zotero_push      every 10 minutes while Zotero outbox items are pending (changes also submit it directly)
@@ -14,9 +14,10 @@ Schedules (times in the user's timezone, from AppSettings):
                      if pdftotext is installed
   * sources_sync     every sync_interval_hours while a Google Drive / git source is enabled (~5 min after startup)
 
-Without a usable claude the alphaXiv schedules wait instead of failing every few hours: they need the
-claude CLI, signed in (claude_cli.connection_state), and after a run found no working alphaXiv
-connector they try again once a day (or when the user asks: Settings → Claude → Check again).
+Without a usable agent harness the alphaXiv schedules wait instead of failing every few hours: they need
+the harness installed and signed in (claude_cli.connection_state), and after a run found no working
+alphaXiv connector they try again once a day (or when the user asks: Settings → Connections → Agent harness
+→ Check again).
 
 Last-fired times are kept in the settings table (state:sched:<name>) so a restart doesn't re-fire a
 daily job that already ran today, and a job missed while the server was down runs once on startup
@@ -104,7 +105,7 @@ CONNECTOR_RETRY = timedelta(hours=24)   # after a run found no working alphaXiv 
 
 
 def _alphaxiv_ready(now: datetime) -> bool:
-    """Whether scheduled alphaXiv work should run: claude installed and signed in, and no connector failure
+    """Whether scheduled alphaXiv work should run: the harness installed and signed in, and no connector failure
     in the last CONNECTOR_RETRY (a failure older than that gets one more try)."""
     state, _ = claude_cli.connection_state()
     if state in ("missing", "signed_out"):
@@ -115,7 +116,7 @@ def _alphaxiv_ready(now: datetime) -> bool:
 
 
 def _brief_possible() -> bool:
-    """An AI brief needs claude; without it a fallback brief still needs papers in the backlog."""
+    """An AI brief needs the agent harness; without it a fallback brief still needs papers in the backlog."""
     if claude_cli.can_run():
         return True
     return db.conn().execute(
@@ -133,14 +134,14 @@ def _pdftotext_installed() -> bool:
 
 
 def _claude_signed_in_now(now: datetime) -> None:
-    """Sync alphaXiv as soon as claude goes from missing / signed out to usable (e.g. right after `/login`
+    """Sync alphaXiv as soon as the harness goes from missing / signed out to usable (e.g. right after `/login`
     in the container), instead of waiting for the next interval."""
     state, _ = claude_cli.connection_state()
     previous = db.get_kv("claude_state")
     if state != previous:
         db.set_kv("claude_state", state)
     if previous in ("missing", "signed_out") and state == "ready":
-        log.info("claude is signed in now; syncing alphaXiv")
+        log.info("the harness is signed in now; syncing alphaXiv")
         _submit("alphaxiv_sync", "alphaxiv_sync")
 
 

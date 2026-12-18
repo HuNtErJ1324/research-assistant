@@ -380,7 +380,7 @@ class AppSettings(BaseModel):
     timezone: str = "UTC"              # default: config.timezone (RA_TIMEZONE / TZ / this machine's zone)
     brief_enabled: bool = True
     brief_time: str = "07:00"          # HH:MM, local time in `timezone`
-    brief_model: str = "sonnet"        # claude model alias/id for the brief agent
+    brief_model: str = "sonnet"        # model alias/id the harness uses for the brief agent
     bridge_model: str = "haiku"        # model that relays plain alphaXiv tool calls
     qa_model: str = "sonnet"           # model for "Ask this paper"
     brief_new_count: int = Field(default=5, ge=0, le=15)     # new papers per brief
@@ -436,7 +436,7 @@ class AlphaxivStatus(BaseModel):
 
 
 class ClaudeStatus(BaseModel):
-    """Can this server use claude for alphaXiv and the AI features? (claude_cli.connection_state)"""
+    """Can this server run the agent harness for alphaXiv and the AI features? (claude_cli.connection_state)"""
 
     state: Literal["missing", "signed_out", "no_connector", "ready"]
     detail: str | None = None          # what's wrong, for every state but ready

@@ -95,8 +95,8 @@ text_info(paper_id) -> PaperTextInfo | None
 ```
 
 ### `sources.py` + `drive.py` + `routes/sources.py` — Drive and git sources (worker B)
-- `drive.py`: Google Drive through the server's `claude -p` claude.ai connector, same relay pattern as
-  `alphaxiv.call_tools` (reuse `alphaxiv._relay_prompt/_match/_canon/_call_key`, tool prefix
+- `drive.py`: Google Drive through the agent harness's claude.ai connector (`claude -p`), same relay
+  pattern as `alphaxiv.call_tools` (reuse `alphaxiv._relay_prompt/_match/_canon/_call_key`, tool prefix
   `mcp__claude_ai_Google_Drive__`): `search_files` with `'<folderId>' in ancestors and trashed = false`
   (all pages, `excludeContentSnippets: true`), `get_file_metadata` for a single-file source,
   `read_file_content` for each new/changed supported file (Docs, Slides, Sheets, PDF, docx, text/*).

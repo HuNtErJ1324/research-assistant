@@ -31,7 +31,7 @@ export function SampleBanner() {
         <span>
           <strong>Sample library.</strong> These {status.demo.papers} papers are real arXiv papers; the reading
           history, notes, projects and briefs around them are made up so you can look around.{" "}
-          <Link to="/settings#connections">Connect Claude, Zotero or GitHub</Link> to bring in your own.
+          <Link to="/settings#connections">Set up the agent harness, Zotero or GitHub</Link> to bring in your own.
         </span>
         <button
           type="button"

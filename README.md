@@ -27,13 +27,13 @@ and three daily briefs, so every page has something to show. Nothing is needed t
 API key or sign-in. When you're ready, connect your own accounts (below) and remove the sample from the
 banner at the top of each page.
 
-The image has everything: the server and web app, background jobs, the MCP server, pdftotext, git, Claude
-Code and the embedding model for semantic search. Your data lives in the `research-assist-data` volume, so
-`docker compose down` and `up` keep it (`down -v` deletes it). To update, `git pull` and run
-`docker compose up` again. Every `up` builds the image before it starts, so you always run the code you
-pulled: only what changed is rebuilt (the dependencies and the embedding model stay cached), which takes
-seconds when nothing did. That build checks Docker Hub for the base images, so it needs a network
-connection; offline, `docker compose up --no-build` starts the image you already built.
+The image has everything: the server and web app, background jobs, the MCP server, pdftotext, git, the
+agent harness (Claude Code) and the embedding model for semantic search. Your data lives in the
+`research-assist-data` volume, so `docker compose down` and `up` keep it (`down -v` deletes it). To update,
+`git pull` and run `docker compose up` again. Every `up` builds the image before it starts, so you always
+run the code you pulled: only what changed is rebuilt (the dependencies and the embedding model stay
+cached), which takes seconds when nothing did. That build checks Docker Hub for the base images, so it
+needs a network connection; offline, `docker compose up --no-build` starts the image you already built.
 `PORT=9000 docker compose up` uses another port (PowerShell: `$env:PORT=9000; docker compose up`; or put
 `PORT=9000` in a `.env` file next to `compose.yaml`).
 
@@ -48,10 +48,10 @@ uv run --project backend research-assist up
 ```
 
 `up` builds the web app if it is missing or out of date, starts the server on http://localhost:8484 and opens
-your browser. It works on Linux, macOS and Windows. Optional tools it uses when it finds them:
-[Claude Code](https://claude.com/claude-code) (alphaXiv and the AI features), `pdftotext` from poppler
-(full-text search; `apt install poppler-utils`, `brew install poppler`) and `git` (git document sources).
-`up --port 9000`, `--no-browser`; data goes to `data/` in the repository.
+your browser. It works on Linux, macOS and Windows. Optional tools it uses when it finds them: the agent
+harness ([Claude Code](https://claude.com/claude-code), for alphaXiv and the AI features), `pdftotext` from
+poppler (full-text search; `apt install poppler-utils`, `brew install poppler`) and `git` (git document
+sources). `up --port 9000`, `--no-browser`; data goes to `data/` in the repository.
 
 ![Library search: "generating images in fewer steps" finds the diffusion and flow-matching papers by meaning](docs/library.webp)
 
@@ -61,11 +61,11 @@ your browser. It works on Linux, macOS and Windows. Optional tools it uses when 
   notes. **Search** is hybrid: full-text (title, authors, abstract, notes, tags, AI overview) fused with
   semantic similarity from a local embedding model, so "reward hacking in agents" finds papers that never use
   those words.
-- **Daily brief** (07:00 by default): a Claude agent reads your interests, active research projects, GitHub
+- **Daily brief** (07:00 by default): an agent reads your interests, active research projects, GitHub
   work, backlog and past feedback, searches alphaXiv for the last ~10 days, and picks one paper to read in
   depth, a few quick reads and a handful of genuinely new papers, each with a specific reason and takeaways.
   👍/👎/save/dismiss feed the next brief. Also published as an Atom feed (`/feed/briefs.atom`). Without
-  Claude it still writes a simple brief from your backlog.
+  the agent harness it still writes a simple brief from your backlog.
 - **alphaXiv two-way sync**: the library mirrors your alphaXiv folders every few hours, and marking a paper
   *reading* or *done* here moves it between Want to read / Reading / Completed on alphaXiv (toggle in
   Settings). Discover searches alphaXiv and its For You / Hot feeds; every paper has the alphaXiv AI overview
@@ -82,9 +82,8 @@ your browser. It works on Linux, macOS and Windows. Optional tools it uses when 
   Drive folders and files and git repositories (Overleaf, GitHub: LaTeX, BibTeX, markdown) that you add as
   sources, mirrored read-only and linked to the library papers they cite. **Search** (`/search`) looks across
   all of it at once.
-- **MCP server for coding agents**: `/mcp` gives Claude Code, Codex and other agents tools to search
-  everything above, read papers page by page, pull a project's BibTeX and save findings as notes
-  ([docs/MCP.md](docs/MCP.md)).
+- **MCP server for coding agents**: `/mcp` gives coding agents tools to search everything above, read
+  papers page by page, pull a project's BibTeX and save findings as notes ([docs/MCP.md](docs/MCP.md)).
 - **GitHub**: what you're actively working on (recent commits and PRs across your repos, summarised) feeds
   your interests and the brief.
 
@@ -95,16 +94,17 @@ your browser. It works on Linux, macOS and Windows. Optional tools it uses when 
 Everything is optional; each connection turns on the features that need it. Settings → Connections shows
 what is connected and what to do next.
 
-**Claude** (alphaXiv sync, Discover, the AI brief, AI overviews, Ask this paper, Drive sources). Research
-Assist runs [Claude Code](https://claude.com/claude-code) on the server and uses its claude.ai connectors,
-so there is no API key to paste: sign Claude Code in once with your Claude account (a paid plan).
+**Agent harness** (alphaXiv sync, Discover, the AI brief, AI overviews, Ask this paper, Drive sources).
+These are agent runs in an agent harness on the server. The harness is
+[Claude Code](https://claude.com/claude-code)'s CLI; it reaches alphaXiv and Google Drive through its
+claude.ai connectors, so there is no API key to paste: sign it in once with a Claude account (a paid plan).
 
 - Docker: `docker compose exec -it research-assist claude`, then type `/login` and open the link it shows.
   The login is kept in the data volume.
 - Without Docker: run `claude` in a terminal as the user that runs Research Assist, then `/login`.
 - On [claude.ai → Settings → Connectors](https://claude.ai/settings/connectors), enable **alphaXiv** (and
   **Google Drive** if you want Drive sources).
-- Settings → Connections → Claude → **Check again**. Your alphaXiv library syncs right away.
+- Settings → Connections → Agent harness → **Check again**. Your alphaXiv library syncs right away.
 
 **Zotero**: Settings → Connections → Zotero, paste an API key from
 [zotero.org/settings/keys](https://www.zotero.org/settings/keys) ("Allow library access"; add "Allow write
@@ -115,18 +115,16 @@ is enough; add private repositories only if you want them summarised), or use th
 the GitHub CLI is signed in there. "Sign in with GitHub" appears when you set `RA_GITHUB_CLIENT_ID` to the
 client id of your own GitHub OAuth app with device flow enabled.
 
-**Google Drive and git**: Settings → Sources. Paste a Drive folder or file link (read through Claude's Google
-Drive connector) or a git URL (Overleaf, GitHub; a token field is there for private repositories).
+**Google Drive and git**: Settings → Sources. Paste a Drive folder or file link (read by the agent harness
+through its Google Drive connector) or a git URL (Overleaf, GitHub; a token field is there for private
+repositories).
 
 ## Use it from coding agents (MCP)
 
-```bash
-claude mcp add --transport http research-assist http://127.0.0.1:8484/mcp
-```
-
-Other MCP clients take the same URL (Streamable HTTP). The tools search the library, notes and documents,
-read paper passages, return a project's BibTeX and save notes: see [docs/MCP.md](docs/MCP.md). With
-`RA_AUTH=token`, add `--header "Authorization: Bearer <token>"` (`research-assist token` prints it).
+Any MCP client can connect to `http://127.0.0.1:8484/mcp` (Streamable HTTP); [docs/MCP.md](docs/MCP.md)
+shows the setup for each agent. The tools search the library, notes and documents, read paper passages,
+return a project's BibTeX and save notes. With `RA_AUTH=token`, have the agent send the header
+`Authorization: Bearer <token>` (`research-assist token` prints it).
 
 ## Configuration
 
@@ -141,7 +139,7 @@ the repository root otherwise. The most useful ones:
 | `RA_DEMO` | `1` | `0`: don't load the sample library into an empty database |
 | `RA_PORT`, `RA_HOST` | `8484`, `127.0.0.1` | where `serve` and `up` listen |
 | `RA_DATA_DIR` | `data/` (`/data` in Docker) | database, secrets, model cache |
-| `RA_CLAUDE_BIN` | `claude` on PATH | the Claude Code binary |
+| `RA_CLAUDE_BIN` | `claude` on PATH | the agent harness binary (Claude Code) |
 | `RA_PUBLIC_URL` | | the address other devices use (links in the Atom feed and sign-in links) |
 | `RA_GITHUB_CLIENT_ID` | | enables "Sign in with GitHub" |
 
@@ -195,10 +193,11 @@ and get the link with `docker compose exec research-assist research-assist token
 
 Everything stays on your machine except what a feature needs to send:
 
-- **Claude**: alphaXiv tool calls, the brief, overviews and answers run through your Claude account, which
-  sees your interests, project descriptions, GitHub summaries and paper titles and abstracts. They count
-  toward your Claude plan's usage; a brief typically uses the equivalent of $0.30-0.45 of API usage and is
-  capped at $2. Without Claude nothing is sent and the brief falls back to your backlog.
+- **Agent harness**: alphaXiv tool calls, the brief, overviews and answers are agent runs on the Claude
+  account the harness is signed in to, which sees your interests, project descriptions, GitHub summaries and
+  paper titles and abstracts. They count toward that account's plan usage; a brief typically uses the
+  equivalent of $0.30-0.45 of API usage and is capped at $2. Without the harness nothing is sent and the
+  brief falls back to your backlog.
 - **alphaXiv** receives search keywords derived from the above; **arXiv** and **DBLP** receive metadata
   lookups; **Zotero** and **GitHub** are called with your own credentials. Private repositories are
   summarised only if you allow it in Settings, and any repository can be excluded.
@@ -208,15 +207,15 @@ Everything stays on your machine except what a feature needs to send:
 
 ```
 browser ─▶ uvicorn :8484 ── FastAPI (backend/) ── SQLite + FTS5 + bge-small embeddings (data/)
-                              ├─ `claude -p` subprocesses ── claude.ai connectors (alphaXiv, Google Drive)
+                              ├─ agent harness (`claude -p`) ── claude.ai connectors (alphaXiv, Google Drive)
                               ├─ arXiv API, DBLP (metadata, BibTeX)   ├─ GitHub API   └─ Zotero Web API
                               ├─ background jobs + scheduler          └─ MCP server (/mcp)
 React web app (frontend/), served by the same process
 ```
 
-alphaXiv is reached through the server's signed-in Claude Code: the app asks a small model to make exact
-alphaXiv tool calls and reads the raw tool results from the stream (no extra OAuth, no data retyped by a
-model). Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), API: [docs/API.md](docs/API.md),
+alphaXiv is reached through the agent harness signed in on the server: the app asks a small model to make
+exact alphaXiv tool calls and reads the raw tool results from the stream (no extra OAuth, no data retyped by
+a model). Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), API: [docs/API.md](docs/API.md),
 projects and Zotero: [docs/PROJECTS.md](docs/PROJECTS.md), sources: [docs/SOURCES.md](docs/SOURCES.md),
 agents: [docs/MCP.md](docs/MCP.md), theme: [docs/THEME.md](docs/THEME.md).
 

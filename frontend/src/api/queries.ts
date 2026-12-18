@@ -79,8 +79,8 @@ export function useStatus() {
 }
 
 /**
- * Claude's state while no claude run can start on the server ("missing": not installed, "signed_out"), else
- * null (also while the status loads). Buttons that only work through Claude are replaced by ConnectClaude.
+ * The agent harness's state while no agent run can start on the server ("missing": not installed, "signed_out"),
+ * else null (also while the status loads). Buttons that only work through the harness are replaced by ConnectClaude.
  */
 export function useClaudeBlocked(): "missing" | "signed_out" | null {
   const state = useStatus().data?.claude?.state;

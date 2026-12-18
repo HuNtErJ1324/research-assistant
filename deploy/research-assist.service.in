@@ -8,7 +8,8 @@ Wants=network-online.target
 Type=simple
 WorkingDirectory=@REPO@/backend
 EnvironmentFile=-@REPO@/.env
-# The app shells out to `claude` (alphaXiv via the claude.ai connector), `gh` (GitHub), git and pdftotext.
+# The app shells out to `claude` (the agent harness; alphaXiv via its claude.ai connector), `gh` (GitHub),
+# git and pdftotext.
 # With lingering enabled this unit starts at boot, before a login has set up PATH, so deploy/install.sh
 # fills it in with the directories where it found those tools.
 Environment="PATH=@PATH@"

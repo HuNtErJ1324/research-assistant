@@ -1,19 +1,19 @@
-"""alphaXiv bridge over the host's `claude` CLI: tool relay, discovery, feeds, AI overviews, "Ask this paper".
+"""alphaXiv bridge over the agent harness: tool relay, discovery, feeds, AI overviews, "Ask this paper".
 
 Bridge pattern (docs/ARCHITECTURE.md): a cheap model is told to make specific alphaXiv tool calls with
 exact JSON arguments; we read the raw tool results from the stream and check that every requested call
 was made with the requested arguments. Model-written text is never used as data.
 
 Errors:
-  AlphaxivError        base class (bridge failed: claude misbehaved, unexpected output, ...)
-  AlphaxivUnavailable  claude or the alphaXiv connector can't be used on this server (actionable message)
-  AlphaxivBusy         (an AlphaxivUnavailable) every claude slot stayed taken; retry shortly
+  AlphaxivError        base class (bridge failed: the agent misbehaved, unexpected output, ...)
+  AlphaxivUnavailable  the harness or the alphaXiv connector can't be used on this server (actionable message)
+  AlphaxivBusy         (an AlphaxivUnavailable) every agent slot stayed taken; retry shortly
   AlphaxivToolError    an alphaXiv tool itself returned an error (e.g. unknown paper)
 
 Request-path functions (discover_cached, feed_cached, get_overview) wait only INTERACTIVE_SLOT_WAIT_S
-for a free claude slot, so a request answers "busy" quickly instead of hanging behind a background run.
-Nothing starts claude while it is missing or signed out (require_claude): that is AlphaxivUnavailable at
-once, with what to do about it.
+for a free agent slot, so a request answers "busy" quickly instead of hanging behind a background run.
+Nothing starts an agent run while the harness is missing or signed out (require_claude): that is
+AlphaxivUnavailable at once, with what to do about it.
 """
 
 from __future__ import annotations
@@ -41,30 +41,32 @@ OVERVIEW_MAX_CHARS = 80_000
 ANSWER_MAX_CHARS = 30_000
 QA_TIMEOUT_S = 300
 QA_MAX_TURNS = 12
-# Longest wait for a free claude slot (it counts against the call's timeout): request handlers, where the
+# Longest wait for a free agent slot (it counts against the call's timeout): request handlers, where the
 # user is waiting on the HTTP response, and the "Ask this paper" job, which keeps >= 180 s to run after it.
 INTERACTIVE_SLOT_WAIT_S = 20.0
 QA_SLOT_WAIT_S = 120.0
 
 CONNECTOR_HELP = (
-    "alphaXiv connector unavailable to claude on this server: run `claude` once on the server as the "
-    "user that runs Research Assist (in Docker: `docker compose exec -it research-assist claude`), sign in "
-    "with the claude.ai account that has the alphaXiv connector enabled (claude.ai → Settings → Connectors "
-    "→ alphaXiv), then retry"
+    "alphaXiv connector unavailable to the agent harness on this server: run `claude` (Claude Code, the "
+    "harness) once on the server as the user that runs Research Assist (in Docker: `docker compose exec "
+    "-it research-assist claude`), sign in with the claude.ai account that has the alphaXiv connector "
+    "enabled (claude.ai → Settings → Connectors → alphaXiv), then retry"
 )
-SIGN_IN_HELP = f"Claude isn't signed in on this server, and alphaXiv is reached through it: {claude_cli.SIGN_IN_STEPS}"
+SIGN_IN_HELP = (
+    f"The harness isn't signed in on this server, and alphaXiv is reached through it: {claude_cli.SIGN_IN_STEPS}"
+)
 
 
 class AlphaxivError(RuntimeError):
-    """An alphaXiv operation through claude failed."""
+    """An alphaXiv operation through the agent harness failed."""
 
 
 class AlphaxivUnavailable(AlphaxivError):
-    """claude or its alphaXiv connector can't be used on this server."""
+    """The harness or its alphaXiv connector can't be used on this server."""
 
 
 class AlphaxivBusy(AlphaxivUnavailable):
-    """claude is busy with other runs (every slot stayed taken); retry shortly."""
+    """The agent is busy with other runs (every slot stayed taken); retry shortly."""
 
 
 class AlphaxivToolError(AlphaxivError):
@@ -84,7 +86,7 @@ _flights_lock = threading.Lock()
 
 def _single_flight[T](key: str, fn: Callable[[], T]) -> T:
     """Run fn once for concurrent callers with the same key: the first runs it, the others wait and get
-    its result (or its exception). Keeps parallel requests for one overview/feed to one claude session."""
+    its result (or its exception). Keeps parallel requests for one overview/feed to one agent run."""
     with _flights_lock:
         flight = _flights.get(key)
         leader = flight is None
@@ -111,11 +113,12 @@ def _single_flight[T](key: str, fn: Callable[[], T]) -> T:
 # Tool relay
 # ------------------------------------------------------------------------------------------------
 def require_claude() -> None:
-    """Raise AlphaxivUnavailable, without starting claude, when it can't run at all: not installed, or
-    installed but not signed in (claude_cli.connection_state; a missing connector is only learnt by trying)."""
+    """Raise AlphaxivUnavailable, without starting an agent run, when the harness can't run at all: not
+    installed, or installed but not signed in (claude_cli.connection_state; a missing connector is only
+    learnt by trying)."""
     state, detail = claude_cli.connection_state()
     if state == "missing":
-        raise AlphaxivUnavailable(f"alphaXiv is reached through Claude Code, which isn't available here: {detail}")
+        raise AlphaxivUnavailable(f"alphaXiv is reached through the agent harness: {detail}")
     if state == "signed_out":
         raise AlphaxivUnavailable(SIGN_IN_HELP)
 
@@ -172,7 +175,7 @@ def _match(run_calls: list[ToolCall], name: str, args: dict[str, Any], used: set
     if best is not None:
         extra = sorted(set(best.input) - set(args))
         if extra:
-            log.warning("claude added unrequested arguments %s to %s", extra, name)
+            log.warning("the agent added unrequested arguments %s to %s", extra, name)
     return best
 
 
@@ -194,7 +197,7 @@ def _run_relay(
     except claude_cli.ClaudeBusy as e:
         raise AlphaxivBusy(str(e)) from e
     except claude_cli.ClaudeError as e:
-        raise AlphaxivUnavailable(f"could not run claude for alphaXiv: {e}") from e
+        raise AlphaxivUnavailable(f"could not run the agent harness for alphaXiv: {e}") from e
     log.info(
         "alphaXiv relay: %d call(s) requested, %d made, ok=%s, %.1fs, $%.4f",
         len(calls), len(run.tool_calls), run.ok, (run.duration_ms or 0) / 1000, run.cost_usd or 0.0,
@@ -204,7 +207,7 @@ def _run_relay(
         status = next((s for n, s in run.mcp_status.items() if "alphaxiv" in n.lower()), None)
         detail = f" (connector status: {status})" if status else ""
         if run.error:
-            detail += f" (claude: {run.error[:300]})"
+            detail += f" (harness: {run.error[:300]})"
         claude_cli.note_alphaxiv_problem(CONNECTOR_HELP + detail)   # Settings shows it; schedules back off
         raise AlphaxivUnavailable(CONNECTOR_HELP + detail)
     if alpha_calls:
@@ -220,16 +223,16 @@ def call_tools(
     strict: bool = True,
     slot_wait_s: float | None = None,
 ) -> list[ToolCall]:
-    """Make several alphaXiv tool calls in ONE claude session; results are aligned with `calls`.
+    """Make several alphaXiv tool calls in ONE agent run; results are aligned with `calls`.
 
     `calls` are (tool name, args) pairs; names may be short ("list_library") or full. Each result is the
-    verbatim tool output of a call claude made with exactly the requested arguments. Calls claude didn't
-    make correctly are retried once in a new session. Identical requested calls are made once.
+    verbatim tool output of a call the agent made with exactly the requested arguments. Calls the agent
+    didn't make correctly are retried once in a new run. Identical requested calls are made once.
 
     strict=True: raises AlphaxivToolError if a tool returned an error, AlphaxivError if a call is still
     missing. strict=False: such entries come back with is_error=True and the error text as result_text
     (the outbox uses this to fail single operations). AlphaxivUnavailable is raised in both modes when
-    claude or the alphaXiv connector can't be used (AlphaxivBusy when no claude slot freed up within
+    the harness or the alphaXiv connector can't be used (AlphaxivBusy when no agent slot freed up within
     `slot_wait_s`; see claude_cli.run_claude). A result that is still the CLI's "<persisted-output>"
     preview (the raw output was missing from the stream) is never returned as data.
     """
@@ -258,26 +261,26 @@ def call_tools(
                 used.add(tc.id)
         stray = [t for t in run.tool_calls if t.name.startswith(claude_cli.ALPHAXIV_PREFIX) and t.id not in used]
         for t in stray:
-            log.warning("claude made an unrequested/mismatched call %s %s", t.name, _canon(t.input)[:300])
+            log.warning("the agent made an unrequested/mismatched call %s %s", t.name, _canon(t.input)[:300])
         pending = [k for k in pending if k not in results]
         last_error = run.error
         if not pending:
             break
         if attempt == 1:
-            log.warning("claude missed %d of the requested alphaXiv call(s); retrying them once", len(pending))
+            log.warning("the agent missed %d of the requested alphaXiv call(s); retrying them once", len(pending))
 
     out: list[ToolCall] = []
     for n, a in requested:
         key = _call_key(n, a)
         tc = results.get(key)
         if tc is not None and not tc.is_error and claude_cli.is_persisted_preview(tc.result_text):
-            msg = (f"alphaXiv {tc.short_name} result was too large: claude passed on only a preview "
+            msg = (f"alphaXiv {tc.short_name} result was too large: the agent passed on only a preview "
                    "of it, without the full output")
             if strict:
                 raise AlphaxivError(msg)
             tc = ToolCall(id=tc.id, name=n, input=a, result_text=msg, is_error=True)
         if tc is None:
-            msg = f"claude did not make the requested call {n.removeprefix(claude_cli.ALPHAXIV_PREFIX)}"
+            msg = f"the agent did not make the requested call {n.removeprefix(claude_cli.ALPHAXIV_PREFIX)}"
             if last_error:
                 msg += f" ({last_error[:300]})"
             if strict:
@@ -675,7 +678,7 @@ def fail_stale_questions(min_age: timedelta = timedelta(minutes=2)) -> int:
 def ask_paper(paper_id: str, question: str) -> PaperQA:
     """Record a question (status 'running') and start the 'paper_ask' job that answers it.
 
-    Raises AlphaxivUnavailable, recording nothing, while claude is missing or signed out (require_claude):
+    Raises AlphaxivUnavailable, recording nothing, while the harness is missing or signed out (require_claude):
     the job could only fail."""
     if papers.get_paper(paper_id) is None:
         raise LookupError(f"paper not found: {paper_id}")
@@ -734,7 +737,7 @@ def _ask_prompt(row: dict[str, Any], question: str, ref: str, url: str) -> str:
     )
 
 
-@jobs.job("paper_ask", "Answer a question about a paper, grounded in its text (alphaXiv + claude)")
+@jobs.job("paper_ask", "Answer a question about a paper, grounded in its text (alphaXiv + agent)")
 def run_paper_ask(ctx: jobs.JobContext) -> dict[str, Any]:
     qa_id = int(ctx.args["qa_id"])
     qa = get_qa(qa_id)
@@ -765,24 +768,24 @@ def run_paper_ask(ctx: jobs.JobContext) -> dict[str, Any]:
                 slot_wait_s=QA_SLOT_WAIT_S,
             )
         except claude_cli.ClaudeError as e:
-            raise AlphaxivUnavailable(f"could not run claude: {e}") from e
+            raise AlphaxivUnavailable(f"could not run the agent harness: {e}") from e
         read = [t for t in run.tool_calls
                 if t.short_name in ("answer_pdf_queries", "get_paper_content") and not t.is_error and t.result_text]
         if read:
             claude_cli.clear_alphaxiv_problem()
         else:
             if claude_cli.alphaxiv_connected(run) is not True and not run.tool_calls:
-                msg = CONNECTOR_HELP + (f" (claude: {run.error[:300]})" if run.error else "")
+                msg = CONNECTOR_HELP + (f" (harness: {run.error[:300]})" if run.error else "")
                 claude_cli.note_alphaxiv_problem(msg)
                 raise AlphaxivUnavailable(msg)
             errors = [t.result_text or "" for t in run.tool_calls if t.is_error]
             raise AlphaxivError(
                 "could not read the paper through alphaXiv"
-                + (f": {errors[0].strip()[:300]}" if errors else " (claude made no successful read); ask again")
+                + (f": {errors[0].strip()[:300]}" if errors else " (the agent made no successful read); ask again")
             )
         answer = (run.structured or {}).get("answer_md") if isinstance(run.structured, dict) else None
         if not run.ok or not isinstance(answer, str) or not answer.strip():
-            raise AlphaxivError(f"claude returned no answer ({run.error or run.subtype or 'no structured output'})")
+            raise AlphaxivError(f"the agent returned no answer ({run.error or run.subtype or 'no structured output'})")
         answer = answer.strip()[:ANSWER_MAX_CHARS]
     except Exception as e:
         c.execute(

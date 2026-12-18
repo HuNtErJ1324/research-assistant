@@ -373,8 +373,8 @@ def _enqueue_row(c: sqlite3.Connection, paper_id: str, op: str, args: dict[str, 
 def submit_outbox() -> None:
     """Kick the outbox processor (if the alphaxiv module registered it). Never raises.
 
-    Not while claude is missing or signed out: the run could only fail (and use up the ops' attempts). The ops
-    stay pending, and the scheduler pushes them once claude is signed in (scheduler._alphaxiv_ready).
+    Not while the harness is missing or signed out: the run could only fail (and use up the ops' attempts). The
+    ops stay pending, and the scheduler pushes them once the harness is signed in (scheduler._alphaxiv_ready).
     """
     if "alphaxiv_outbox" not in jobs.registered_kinds():
         return
@@ -382,7 +382,7 @@ def submit_outbox() -> None:
         if not claude_cli.can_run():
             return
     except Exception as e:  # noqa: BLE001 - a status check must not fail the user's edit
-        log.warning("could not check claude before pushing to alphaXiv: %s", e)
+        log.warning("could not check the agent harness before pushing to alphaXiv: %s", e)
         return
     try:
         jobs.submit("alphaxiv_outbox", trigger="chain")
