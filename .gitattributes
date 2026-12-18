@@ -1,0 +1,5 @@
+# Normalize line endings: LF in the repository and in checkouts on every OS (shell scripts, fixtures).
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.ico binary

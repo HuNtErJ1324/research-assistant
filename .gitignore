@@ -1,0 +1,14 @@
+# runtime data (database, secrets, model cache)
+/data/
+.env
+docker.env
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/.venv/
+# frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo

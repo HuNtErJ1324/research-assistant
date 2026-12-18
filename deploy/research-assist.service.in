@@ -1,0 +1,23 @@
+[Unit]
+Description=Research Assist — paper library and daily reading brief
+Documentation=file://@REPO@/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO@/backend
+EnvironmentFile=-@REPO@/.env
+# The app shells out to `claude` (alphaXiv via the claude.ai connector), `gh` (GitHub), git and pdftotext.
+# With lingering enabled this unit starts at boot, before a login has set up PATH, so deploy/install.sh
+# fills it in with the directories where it found those tools.
+Environment="PATH=@PATH@"
+Environment=PYTHONUNBUFFERED=1
+ExecStart=@REPO@/backend/.venv/bin/python -m research_assist serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

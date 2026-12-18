@@ -1,0 +1,27 @@
+# Research Assist: `docker compose up`, then open http://localhost:8484 (a sample library is loaded on the
+# first start). PORT=9000 docker compose up picks another port (PowerShell: $env:PORT=9000; docker compose up).
+# Optional app settings (RA_TIMEZONE, ...) go in docker.env next to this file (README "Configuration").
+services:
+  research-assist:
+    build: .
+    image: research-assist:local
+    # Build on every `up` (seconds, from the build cache), so the code from a `git pull` runs. This image is
+    # never pulled from a registry, but the build checks Docker Hub for its base images: without a network
+    # connection, `docker compose up --no-build` starts the image already built.
+    pull_policy: build
+    ports:
+      # Only this computer can reach it. To use it from other devices, see README "Deploy".
+      - "127.0.0.1:${PORT:-8484}:8484"
+    environment:
+      # The host port above, for the address the server prints when it is ready (it listens on 8484 inside).
+      RA_PUBLISHED_PORT: ${PORT:-8484}
+    volumes:
+      - research-assist-data:/data
+    env_file:
+      - path: docker.env
+        required: false
+    init: true
+    restart: unless-stopped
+
+volumes:
+  research-assist-data:

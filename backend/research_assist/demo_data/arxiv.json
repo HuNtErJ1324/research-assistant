@@ -1,0 +1,615 @@
+{
+ "_comment": "Metadata of real arXiv papers, as returned by the arXiv API (export.arxiv.org, CC0 metadata) and arXiv's BibTeX export on 2026-12-18. Stored verbatim (whitespace collapsed) so the sample library needs no network.",
+ "papers": [
+  {
+   "arxiv_id": "1706.03762",
+   "title": "Attention Is All You Need",
+   "authors": [
+    "Ashish Vaswani",
+    "Noam Shazeer",
+    "Niki Parmar",
+    "Jakob Uszkoreit",
+    "Llion Jones",
+    "Aidan N. Gomez",
+    "Lukasz Kaiser",
+    "Illia Polosukhin"
+   ],
+   "abstract": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks in an encoder-decoder configuration. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+   "published_date": "2017-06-12",
+   "updated_date": "2023-08-02",
+   "categories": [
+    "cs.CL",
+    "cs.LG"
+   ],
+   "bibtex": "@misc{vaswani2023attentionneed,\n      title={Attention Is All You Need}, \n      author={Ashish Vaswani and Noam Shazeer and Niki Parmar and Jakob Uszkoreit and Llion Jones and Aidan N. Gomez and Lukasz Kaiser and Illia Polosukhin},\n      year={2023},\n      eprint={1706.03762},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/1706.03762}, \n}"
+  },
+  {
+   "arxiv_id": "2006.11239",
+   "title": "Denoising Diffusion Probabilistic Models",
+   "authors": [
+    "Jonathan Ho",
+    "Ajay Jain",
+    "Pieter Abbeel"
+   ],
+   "abstract": "We present high quality image synthesis results using diffusion probabilistic models, a class of latent variable models inspired by considerations from nonequilibrium thermodynamics. Our best results are obtained by training on a weighted variational bound designed according to a novel connection between diffusion probabilistic models and denoising score matching with Langevin dynamics, and our models naturally admit a progressive lossy decompression scheme that can be interpreted as a generalization of autoregressive decoding. On the unconditional CIFAR10 dataset, we obtain an Inception score of 9.46 and a state-of-the-art FID score of 3.17. On 256x256 LSUN, we obtain sample quality similar to ProgressiveGAN. Our implementation is available at https://github.com/hojonathanho/diffusion",
+   "published_date": "2020-06-19",
+   "updated_date": "2020-12-16",
+   "categories": [
+    "cs.LG",
+    "stat.ML"
+   ],
+   "bibtex": "@misc{ho2020denoisingdiffusionprobabilisticmodels,\n      title={Denoising Diffusion Probabilistic Models}, \n      author={Jonathan Ho and Ajay Jain and Pieter Abbeel},\n      year={2020},\n      eprint={2006.11239},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2006.11239}, \n}"
+  },
+  {
+   "arxiv_id": "2010.02502",
+   "title": "Denoising Diffusion Implicit Models",
+   "authors": [
+    "Jiaming Song",
+    "Chenlin Meng",
+    "Stefano Ermon"
+   ],
+   "abstract": "Denoising diffusion probabilistic models (DDPMs) have achieved high quality image generation without adversarial training, yet they require simulating a Markov chain for many steps to produce a sample. To accelerate sampling, we present denoising diffusion implicit models (DDIMs), a more efficient class of iterative implicit probabilistic models with the same training procedure as DDPMs. In DDPMs, the generative process is defined as the reverse of a Markovian diffusion process. We construct a class of non-Markovian diffusion processes that lead to the same training objective, but whose reverse process can be much faster to sample from. We empirically demonstrate that DDIMs can produce high quality samples $10 \\times$ to $50 \\times$ faster in terms of wall-clock time compared to DDPMs, allow us to trade off computation for sample quality, and can perform semantically meaningful image interpolation directly in the latent space.",
+   "published_date": "2020-10-06",
+   "updated_date": "2022-10-05",
+   "categories": [
+    "cs.LG",
+    "cs.CV"
+   ],
+   "bibtex": "@misc{song2022denoisingdiffusionimplicitmodels,\n      title={Denoising Diffusion Implicit Models}, \n      author={Jiaming Song and Chenlin Meng and Stefano Ermon},\n      year={2022},\n      eprint={2010.02502},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2010.02502}, \n}"
+  },
+  {
+   "arxiv_id": "2011.13456",
+   "title": "Score-Based Generative Modeling through Stochastic Differential Equations",
+   "authors": [
+    "Yang Song",
+    "Jascha Sohl-Dickstein",
+    "Diederik P. Kingma",
+    "Abhishek Kumar",
+    "Stefano Ermon",
+    "Ben Poole"
+   ],
+   "abstract": "Creating noise from data is easy; creating data from noise is generative modeling. We present a stochastic differential equation (SDE) that smoothly transforms a complex data distribution to a known prior distribution by slowly injecting noise, and a corresponding reverse-time SDE that transforms the prior distribution back into the data distribution by slowly removing the noise. Crucially, the reverse-time SDE depends only on the time-dependent gradient field (\\aka, score) of the perturbed data distribution. By leveraging advances in score-based generative modeling, we can accurately estimate these scores with neural networks, and use numerical SDE solvers to generate samples. We show that this framework encapsulates previous approaches in score-based generative modeling and diffusion probabilistic modeling, allowing for new sampling procedures and new modeling capabilities. In particular, we introduce a predictor-corrector framework to correct errors in the evolution of the discretized reverse-time SDE. We also derive an equivalent neural ODE that samples from the same distribution as the SDE, but additionally enables exact likelihood computation, and improved sampling efficiency. In addition, we provide a new way to solve inverse problems with score-based models, as demonstrated with experiments on class-conditional generation, image inpainting, and colorization. Combined with multiple architectural improvements, we achieve record-breaking performance for unconditional image generation on CIFAR-10 with an Inception score of 9.89 and FID of 2.20, a competitive likelihood of 2.99 bits/dim, and demonstrate high fidelity generation of 1024 x 1024 images for the first time from a score-based generative model.",
+   "published_date": "2020-11-26",
+   "updated_date": "2021-02-10",
+   "categories": [
+    "cs.LG",
+    "stat.ML"
+   ],
+   "bibtex": "@misc{song2021scorebasedgenerativemodelingstochastic,\n      title={Score-Based Generative Modeling through Stochastic Differential Equations}, \n      author={Yang Song and Jascha Sohl-Dickstein and Diederik P. Kingma and Abhishek Kumar and Stefano Ermon and Ben Poole},\n      year={2021},\n      eprint={2011.13456},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2011.13456}, \n}"
+  },
+  {
+   "arxiv_id": "2112.10752",
+   "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+   "authors": [
+    "Robin Rombach",
+    "Andreas Blattmann",
+    "Dominik Lorenz",
+    "Patrick Esser",
+    "Björn Ommer"
+   ],
+   "abstract": "By decomposing the image formation process into a sequential application of denoising autoencoders, diffusion models (DMs) achieve state-of-the-art synthesis results on image data and beyond. Additionally, their formulation allows for a guiding mechanism to control the image generation process without retraining. However, since these models typically operate directly in pixel space, optimization of powerful DMs often consumes hundreds of GPU days and inference is expensive due to sequential evaluations. To enable DM training on limited computational resources while retaining their quality and flexibility, we apply them in the latent space of powerful pretrained autoencoders. In contrast to previous work, training diffusion models on such a representation allows for the first time to reach a near-optimal point between complexity reduction and detail preservation, greatly boosting visual fidelity. By introducing cross-attention layers into the model architecture, we turn diffusion models into powerful and flexible generators for general conditioning inputs such as text or bounding boxes and high-resolution synthesis becomes possible in a convolutional manner. Our latent diffusion models (LDMs) achieve a new state of the art for image inpainting and highly competitive performance on various tasks, including unconditional image generation, semantic scene synthesis, and super-resolution, while significantly reducing computational requirements compared to pixel-based DMs. Code is available at https://github.com/CompVis/latent-diffusion .",
+   "published_date": "2021-12-20",
+   "updated_date": "2022-04-13",
+   "categories": [
+    "cs.CV"
+   ],
+   "bibtex": "@misc{rombach2022highresolutionimagesynthesislatent,\n      title={High-Resolution Image Synthesis with Latent Diffusion Models}, \n      author={Robin Rombach and Andreas Blattmann and Dominik Lorenz and Patrick Esser and Björn Ommer},\n      year={2022},\n      eprint={2112.10752},\n      archivePrefix={arXiv},\n      primaryClass={cs.CV},\n      url={https://arxiv.org/abs/2112.10752}, \n}"
+  },
+  {
+   "arxiv_id": "2207.12598",
+   "title": "Classifier-Free Diffusion Guidance",
+   "authors": [
+    "Jonathan Ho",
+    "Tim Salimans"
+   ],
+   "abstract": "Classifier guidance is a recently introduced method to trade off mode coverage and sample fidelity in conditional diffusion models post training, in the same spirit as low temperature sampling or truncation in other types of generative models. Classifier guidance combines the score estimate of a diffusion model with the gradient of an image classifier and thereby requires training an image classifier separate from the diffusion model. It also raises the question of whether guidance can be performed without a classifier. We show that guidance can be indeed performed by a pure generative model without such a classifier: in what we call classifier-free guidance, we jointly train a conditional and an unconditional diffusion model, and we combine the resulting conditional and unconditional score estimates to attain a trade-off between sample quality and diversity similar to that obtained using classifier guidance.",
+   "published_date": "2022-07-26",
+   "updated_date": "2022-07-26",
+   "categories": [
+    "cs.LG",
+    "cs.AI"
+   ],
+   "bibtex": "@misc{ho2022classifierfreediffusionguidance,\n      title={Classifier-Free Diffusion Guidance}, \n      author={Jonathan Ho and Tim Salimans},\n      year={2022},\n      eprint={2207.12598},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2207.12598}, \n}"
+  },
+  {
+   "arxiv_id": "2210.02747",
+   "title": "Flow Matching for Generative Modeling",
+   "authors": [
+    "Yaron Lipman",
+    "Ricky T. Q. Chen",
+    "Heli Ben-Hamu",
+    "Maximilian Nickel",
+    "Matt Le"
+   ],
+   "abstract": "We introduce a new paradigm for generative modeling built on Continuous Normalizing Flows (CNFs), allowing us to train CNFs at unprecedented scale. Specifically, we present the notion of Flow Matching (FM), a simulation-free approach for training CNFs based on regressing vector fields of fixed conditional probability paths. Flow Matching is compatible with a general family of Gaussian probability paths for transforming between noise and data samples -- which subsumes existing diffusion paths as specific instances. Interestingly, we find that employing FM with diffusion paths results in a more robust and stable alternative for training diffusion models. Furthermore, Flow Matching opens the door to training CNFs with other, non-diffusion probability paths. An instance of particular interest is using Optimal Transport (OT) displacement interpolation to define the conditional probability paths. These paths are more efficient than diffusion paths, provide faster training and sampling, and result in better generalization. Training CNFs using Flow Matching on ImageNet leads to consistently better performance than alternative diffusion-based methods in terms of both likelihood and sample quality, and allows fast and reliable sample generation using off-the-shelf numerical ODE solvers.",
+   "published_date": "2022-10-06",
+   "updated_date": "2023-02-08",
+   "categories": [
+    "cs.LG",
+    "cs.AI",
+    "stat.ML"
+   ],
+   "bibtex": "@misc{lipman2023flowmatchinggenerativemodeling,\n      title={Flow Matching for Generative Modeling}, \n      author={Yaron Lipman and Ricky T. Q. Chen and Heli Ben-Hamu and Maximilian Nickel and Matt Le},\n      year={2023},\n      eprint={2210.02747},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2210.02747}, \n}"
+  },
+  {
+   "arxiv_id": "2212.09748",
+   "title": "Scalable Diffusion Models with Transformers",
+   "authors": [
+    "William Peebles",
+    "Saining Xie"
+   ],
+   "abstract": "We explore a new class of diffusion models based on the transformer architecture. We train latent diffusion models of images, replacing the commonly-used U-Net backbone with a transformer that operates on latent patches. We analyze the scalability of our Diffusion Transformers (DiTs) through the lens of forward pass complexity as measured by Gflops. We find that DiTs with higher Gflops -- through increased transformer depth/width or increased number of input tokens -- consistently have lower FID. In addition to possessing good scalability properties, our largest DiT-XL/2 models outperform all prior diffusion models on the class-conditional ImageNet 512x512 and 256x256 benchmarks, achieving a state-of-the-art FID of 2.27 on the latter.",
+   "published_date": "2022-12-19",
+   "updated_date": "2023-03-02",
+   "categories": [
+    "cs.CV",
+    "cs.LG"
+   ],
+   "bibtex": "@misc{peebles2023scalablediffusionmodelstransformers,\n      title={Scalable Diffusion Models with Transformers}, \n      author={William Peebles and Saining Xie},\n      year={2023},\n      eprint={2212.09748},\n      archivePrefix={arXiv},\n      primaryClass={cs.CV},\n      url={https://arxiv.org/abs/2212.09748}, \n}"
+  },
+  {
+   "arxiv_id": "2010.11929",
+   "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+   "authors": [
+    "Alexey Dosovitskiy",
+    "Lucas Beyer",
+    "Alexander Kolesnikov",
+    "Dirk Weissenborn",
+    "Xiaohua Zhai",
+    "Thomas Unterthiner",
+    "Mostafa Dehghani",
+    "Matthias Minderer",
+    "Georg Heigold",
+    "Sylvain Gelly",
+    "Jakob Uszkoreit",
+    "Neil Houlsby"
+   ],
+   "abstract": "While the Transformer architecture has become the de-facto standard for natural language processing tasks, its applications to computer vision remain limited. In vision, attention is either applied in conjunction with convolutional networks, or used to replace certain components of convolutional networks while keeping their overall structure in place. We show that this reliance on CNNs is not necessary and a pure transformer applied directly to sequences of image patches can perform very well on image classification tasks. When pre-trained on large amounts of data and transferred to multiple mid-sized or small image recognition benchmarks (ImageNet, CIFAR-100, VTAB, etc.), Vision Transformer (ViT) attains excellent results compared to state-of-the-art convolutional networks while requiring substantially fewer computational resources to train.",
+   "published_date": "2020-10-22",
+   "updated_date": "2021-06-03",
+   "categories": [
+    "cs.CV",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "bibtex": "@misc{dosovitskiy2021imageworth16x16words,\n      title={An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale}, \n      author={Alexey Dosovitskiy and Lucas Beyer and Alexander Kolesnikov and Dirk Weissenborn and Xiaohua Zhai and Thomas Unterthiner and Mostafa Dehghani and Matthias Minderer and Georg Heigold and Sylvain Gelly and Jakob Uszkoreit and Neil Houlsby},\n      year={2021},\n      eprint={2010.11929},\n      archivePrefix={arXiv},\n      primaryClass={cs.CV},\n      url={https://arxiv.org/abs/2010.11929}, \n}"
+  },
+  {
+   "arxiv_id": "2103.00020",
+   "title": "Learning Transferable Visual Models From Natural Language Supervision",
+   "authors": [
+    "Alec Radford",
+    "Jong Wook Kim",
+    "Chris Hallacy",
+    "Aditya Ramesh",
+    "Gabriel Goh",
+    "Sandhini Agarwal",
+    "Girish Sastry",
+    "Amanda Askell",
+    "Pamela Mishkin",
+    "Jack Clark",
+    "Gretchen Krueger",
+    "Ilya Sutskever"
+   ],
+   "abstract": "State-of-the-art computer vision systems are trained to predict a fixed set of predetermined object categories. This restricted form of supervision limits their generality and usability since additional labeled data is needed to specify any other visual concept. Learning directly from raw text about images is a promising alternative which leverages a much broader source of supervision. We demonstrate that the simple pre-training task of predicting which caption goes with which image is an efficient and scalable way to learn SOTA image representations from scratch on a dataset of 400 million (image, text) pairs collected from the internet. After pre-training, natural language is used to reference learned visual concepts (or describe new ones) enabling zero-shot transfer of the model to downstream tasks. We study the performance of this approach by benchmarking on over 30 different existing computer vision datasets, spanning tasks such as OCR, action recognition in videos, geo-localization, and many types of fine-grained object classification. The model transfers non-trivially to most tasks and is often competitive with a fully supervised baseline without the need for any dataset specific training. For instance, we match the accuracy of the original ResNet-50 on ImageNet zero-shot without needing to use any of the 1.28 million training examples it was trained on. We release our code and pre-trained model weights at https://github.com/OpenAI/CLIP.",
+   "published_date": "2021-02-26",
+   "updated_date": "2021-02-26",
+   "categories": [
+    "cs.CV",
+    "cs.LG"
+   ],
+   "bibtex": "@misc{radford2021learningtransferablevisualmodels,\n      title={Learning Transferable Visual Models From Natural Language Supervision}, \n      author={Alec Radford and Jong Wook Kim and Chris Hallacy and Aditya Ramesh and Gabriel Goh and Sandhini Agarwal and Girish Sastry and Amanda Askell and Pamela Mishkin and Jack Clark and Gretchen Krueger and Ilya Sutskever},\n      year={2021},\n      eprint={2103.00020},\n      archivePrefix={arXiv},\n      primaryClass={cs.CV},\n      url={https://arxiv.org/abs/2103.00020}, \n}"
+  },
+  {
+   "arxiv_id": "2111.06377",
+   "title": "Masked Autoencoders Are Scalable Vision Learners",
+   "authors": [
+    "Kaiming He",
+    "Xinlei Chen",
+    "Saining Xie",
+    "Yanghao Li",
+    "Piotr Dollár",
+    "Ross Girshick"
+   ],
+   "abstract": "This paper shows that masked autoencoders (MAE) are scalable self-supervised learners for computer vision. Our MAE approach is simple: we mask random patches of the input image and reconstruct the missing pixels. It is based on two core designs. First, we develop an asymmetric encoder-decoder architecture, with an encoder that operates only on the visible subset of patches (without mask tokens), along with a lightweight decoder that reconstructs the original image from the latent representation and mask tokens. Second, we find that masking a high proportion of the input image, e.g., 75%, yields a nontrivial and meaningful self-supervisory task. Coupling these two designs enables us to train large models efficiently and effectively: we accelerate training (by 3x or more) and improve accuracy. Our scalable approach allows for learning high-capacity models that generalize well: e.g., a vanilla ViT-Huge model achieves the best accuracy (87.8%) among methods that use only ImageNet-1K data. Transfer performance in downstream tasks outperforms supervised pre-training and shows promising scaling behavior.",
+   "published_date": "2021-11-11",
+   "updated_date": "2021-12-19",
+   "categories": [
+    "cs.CV"
+   ],
+   "bibtex": "@misc{he2021maskedautoencodersscalablevision,\n      title={Masked Autoencoders Are Scalable Vision Learners}, \n      author={Kaiming He and Xinlei Chen and Saining Xie and Yanghao Li and Piotr Dollár and Ross Girshick},\n      year={2021},\n      eprint={2111.06377},\n      archivePrefix={arXiv},\n      primaryClass={cs.CV},\n      url={https://arxiv.org/abs/2111.06377}, \n}"
+  },
+  {
+   "arxiv_id": "2304.02643",
+   "title": "Segment Anything",
+   "authors": [
+    "Alexander Kirillov",
+    "Eric Mintun",
+    "Nikhila Ravi",
+    "Hanzi Mao",
+    "Chloe Rolland",
+    "Laura Gustafson",
+    "Tete Xiao",
+    "Spencer Whitehead",
+    "Alexander C. Berg",
+    "Wan-Yen Lo",
+    "Piotr Dollár",
+    "Ross Girshick"
+   ],
+   "abstract": "We introduce the Segment Anything (SA) project: a new task, model, and dataset for image segmentation. Using our efficient model in a data collection loop, we built the largest segmentation dataset to date (by far), with over 1 billion masks on 11M licensed and privacy respecting images. The model is designed and trained to be promptable, so it can transfer zero-shot to new image distributions and tasks. We evaluate its capabilities on numerous tasks and find that its zero-shot performance is impressive -- often competitive with or even superior to prior fully supervised results. We are releasing the Segment Anything Model (SAM) and corresponding dataset (SA-1B) of 1B masks and 11M images at https://segment-anything.com to foster research into foundation models for computer vision.",
+   "published_date": "2023-04-05",
+   "updated_date": "2023-04-05",
+   "categories": [
+    "cs.CV",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "bibtex": "@misc{kirillov2023segment,\n      title={Segment Anything}, \n      author={Alexander Kirillov and Eric Mintun and Nikhila Ravi and Hanzi Mao and Chloe Rolland and Laura Gustafson and Tete Xiao and Spencer Whitehead and Alexander C. Berg and Wan-Yen Lo and Piotr Dollár and Ross Girshick},\n      year={2023},\n      eprint={2304.02643},\n      archivePrefix={arXiv},\n      primaryClass={cs.CV},\n      url={https://arxiv.org/abs/2304.02643}, \n}"
+  },
+  {
+   "arxiv_id": "2106.09685",
+   "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+   "authors": [
+    "Edward J. Hu",
+    "Yelong Shen",
+    "Phillip Wallis",
+    "Zeyuan Allen-Zhu",
+    "Yuanzhi Li",
+    "Shean Wang",
+    "Lu Wang",
+    "Weizhu Chen"
+   ],
+   "abstract": "An important paradigm of natural language processing consists of large-scale pre-training on general domain data and adaptation to particular tasks or domains. As we pre-train larger models, full fine-tuning, which retrains all model parameters, becomes less feasible. Using GPT-3 175B as an example -- deploying independent instances of fine-tuned models, each with 175B parameters, is prohibitively expensive. We propose Low-Rank Adaptation, or LoRA, which freezes the pre-trained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture, greatly reducing the number of trainable parameters for downstream tasks. Compared to GPT-3 175B fine-tuned with Adam, LoRA can reduce the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times. LoRA performs on-par or better than fine-tuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite having fewer trainable parameters, a higher training throughput, and, unlike adapters, no additional inference latency. We also provide an empirical investigation into rank-deficiency in language model adaptation, which sheds light on the efficacy of LoRA. We release a package that facilitates the integration of LoRA with PyTorch models and provide our implementations and model checkpoints for RoBERTa, DeBERTa, and GPT-2 at https://github.com/microsoft/LoRA.",
+   "published_date": "2021-06-17",
+   "updated_date": "2021-10-16",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "bibtex": "@misc{hu2021loralowrankadaptationlarge,\n      title={LoRA: Low-Rank Adaptation of Large Language Models}, \n      author={Edward J. Hu and Yelong Shen and Phillip Wallis and Zeyuan Allen-Zhu and Yuanzhi Li and Shean Wang and Lu Wang and Weizhu Chen},\n      year={2021},\n      eprint={2106.09685},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2106.09685}, \n}"
+  },
+  {
+   "arxiv_id": "2305.14314",
+   "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+   "authors": [
+    "Tim Dettmers",
+    "Artidoro Pagnoni",
+    "Ari Holtzman",
+    "Luke Zettlemoyer"
+   ],
+   "abstract": "We present QLoRA, an efficient finetuning approach that reduces memory usage enough to finetune a 65B parameter model on a single 48GB GPU while preserving full 16-bit finetuning task performance. QLoRA backpropagates gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters~(LoRA). Our best model family, which we name Guanaco, outperforms all previous openly released models on the Vicuna benchmark, reaching 99.3% of the performance level of ChatGPT while only requiring 24 hours of finetuning on a single GPU. QLoRA introduces a number of innovations to save memory without sacrificing performance: (a) 4-bit NormalFloat (NF4), a new data type that is information theoretically optimal for normally distributed weights (b) double quantization to reduce the average memory footprint by quantizing the quantization constants, and (c) paged optimziers to manage memory spikes. We use QLoRA to finetune more than 1,000 models, providing a detailed analysis of instruction following and chatbot performance across 8 instruction datasets, multiple model types (LLaMA, T5), and model scales that would be infeasible to run with regular finetuning (e.g. 33B and 65B parameter models). Our results show that QLoRA finetuning on a small high-quality dataset leads to state-of-the-art results, even when using smaller models than the previous SoTA. We provide a detailed analysis of chatbot performance based on both human and GPT-4 evaluations showing that GPT-4 evaluations are a cheap and reasonable alternative to human evaluation. Furthermore, we find that current chatbot benchmarks are not trustworthy to accurately evaluate the performance levels of chatbots. A lemon-picked analysis demonstrates where Guanaco fails compared to ChatGPT. We release all of our models and code, including CUDA kernels for 4-bit training.",
+   "published_date": "2023-05-23",
+   "updated_date": "2023-05-23",
+   "categories": [
+    "cs.LG"
+   ],
+   "bibtex": "@misc{dettmers2023qloraefficientfinetuningquantized,\n      title={QLoRA: Efficient Finetuning of Quantized LLMs}, \n      author={Tim Dettmers and Artidoro Pagnoni and Ari Holtzman and Luke Zettlemoyer},\n      year={2023},\n      eprint={2305.14314},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2305.14314}, \n}"
+  },
+  {
+   "arxiv_id": "2205.14135",
+   "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+   "authors": [
+    "Tri Dao",
+    "Daniel Y. Fu",
+    "Stefano Ermon",
+    "Atri Rudra",
+    "Christopher Ré"
+   ],
+   "abstract": "Transformers are slow and memory-hungry on long sequences, since the time and memory complexity of self-attention are quadratic in sequence length. Approximate attention methods have attempted to address this problem by trading off model quality to reduce the compute complexity, but often do not achieve wall-clock speedup. We argue that a missing principle is making attention algorithms IO-aware -- accounting for reads and writes between levels of GPU memory. We propose FlashAttention, an IO-aware exact attention algorithm that uses tiling to reduce the number of memory reads/writes between GPU high bandwidth memory (HBM) and GPU on-chip SRAM. We analyze the IO complexity of FlashAttention, showing that it requires fewer HBM accesses than standard attention, and is optimal for a range of SRAM sizes. We also extend FlashAttention to block-sparse attention, yielding an approximate attention algorithm that is faster than any existing approximate attention method. FlashAttention trains Transformers faster than existing baselines: 15% end-to-end wall-clock speedup on BERT-large (seq. length 512) compared to the MLPerf 1.1 training speed record, 3$\\times$ speedup on GPT-2 (seq. length 1K), and 2.4$\\times$ speedup on long-range arena (seq. length 1K-4K). FlashAttention and block-sparse FlashAttention enable longer context in Transformers, yielding higher quality models (0.7 better perplexity on GPT-2 and 6.4 points of lift on long-document classification) and entirely new capabilities: the first Transformers to achieve better-than-chance performance on the Path-X challenge (seq. length 16K, 61.4% accuracy) and Path-256 (seq. length 64K, 63.1% accuracy).",
+   "published_date": "2022-05-27",
+   "updated_date": "2022-06-23",
+   "categories": [
+    "cs.LG"
+   ],
+   "bibtex": "@misc{dao2022flashattentionfastmemoryefficientexact,\n      title={FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness}, \n      author={Tri Dao and Daniel Y. Fu and Stefano Ermon and Atri Rudra and Christopher Ré},\n      year={2022},\n      eprint={2205.14135},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2205.14135}, \n}"
+  },
+  {
+   "arxiv_id": "2211.17192",
+   "title": "Fast Inference from Transformers via Speculative Decoding",
+   "authors": [
+    "Yaniv Leviathan",
+    "Matan Kalman",
+    "Yossi Matias"
+   ],
+   "abstract": "Inference from large autoregressive models like Transformers is slow - decoding K tokens takes K serial runs of the model. In this work we introduce speculative decoding - an algorithm to sample from autoregressive models faster without any changes to the outputs, by computing several tokens in parallel. At the heart of our approach lie the observations that (1) hard language-modeling tasks often include easier subtasks that can be approximated well by more efficient models, and (2) using speculative execution and a novel sampling method, we can make exact decoding from the large models faster, by running them in parallel on the outputs of the approximation models, potentially generating several tokens concurrently, and without changing the distribution. Our method can accelerate existing off-the-shelf models without retraining or architecture changes. We demonstrate it on T5-XXL and show a 2X-3X acceleration compared to the standard T5X implementation, with identical outputs.",
+   "published_date": "2022-11-30",
+   "updated_date": "2023-05-18",
+   "categories": [
+    "cs.LG",
+    "cs.CL"
+   ],
+   "bibtex": "@misc{leviathan2023fastinferencetransformersspeculative,\n      title={Fast Inference from Transformers via Speculative Decoding}, \n      author={Yaniv Leviathan and Matan Kalman and Yossi Matias},\n      year={2023},\n      eprint={2211.17192},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2211.17192}, \n}"
+  },
+  {
+   "arxiv_id": "1503.02531",
+   "title": "Distilling the Knowledge in a Neural Network",
+   "authors": [
+    "Geoffrey Hinton",
+    "Oriol Vinyals",
+    "Jeff Dean"
+   ],
+   "abstract": "A very simple way to improve the performance of almost any machine learning algorithm is to train many different models on the same data and then to average their predictions. Unfortunately, making predictions using a whole ensemble of models is cumbersome and may be too computationally expensive to allow deployment to a large number of users, especially if the individual models are large neural nets. Caruana and his collaborators have shown that it is possible to compress the knowledge in an ensemble into a single model which is much easier to deploy and we develop this approach further using a different compression technique. We achieve some surprising results on MNIST and we show that we can significantly improve the acoustic model of a heavily used commercial system by distilling the knowledge in an ensemble of models into a single model. We also introduce a new type of ensemble composed of one or more full models and many specialist models which learn to distinguish fine-grained classes that the full models confuse. Unlike a mixture of experts, these specialist models can be trained rapidly and in parallel.",
+   "published_date": "2015-03-09",
+   "updated_date": "2015-03-09",
+   "categories": [
+    "stat.ML",
+    "cs.LG",
+    "cs.NE"
+   ],
+   "bibtex": "@misc{hinton2015distillingknowledgeneuralnetwork,\n      title={Distilling the Knowledge in a Neural Network}, \n      author={Geoffrey Hinton and Oriol Vinyals and Jeff Dean},\n      year={2015},\n      eprint={1503.02531},\n      archivePrefix={arXiv},\n      primaryClass={stat.ML},\n      url={https://arxiv.org/abs/1503.02531}, \n}"
+  },
+  {
+   "arxiv_id": "2005.11401",
+   "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+   "authors": [
+    "Patrick Lewis",
+    "Ethan Perez",
+    "Aleksandra Piktus",
+    "Fabio Petroni",
+    "Vladimir Karpukhin",
+    "Naman Goyal",
+    "Heinrich Küttler",
+    "Mike Lewis",
+    "Wen-tau Yih",
+    "Tim Rocktäschel",
+    "Sebastian Riedel",
+    "Douwe Kiela"
+   ],
+   "abstract": "Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge-intensive tasks, their performance lags behind task-specific architectures. Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems. Pre-trained models with a differentiable access mechanism to explicit non-parametric memory can overcome this issue, but have so far been only investigated for extractive downstream tasks. We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) -- models which combine pre-trained parametric and non-parametric memory for language generation. We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever. We compare two RAG formulations, one which conditions on the same retrieved passages across the whole generated sequence, the other can use different passages per token. We fine-tune and evaluate our models on a wide range of knowledge-intensive NLP tasks and set the state-of-the-art on three open domain QA tasks, outperforming parametric seq2seq models and task-specific retrieve-and-extract architectures. For language generation tasks, we find that RAG models generate more specific, diverse and factual language than a state-of-the-art parametric-only seq2seq baseline.",
+   "published_date": "2020-05-22",
+   "updated_date": "2021-04-12",
+   "categories": [
+    "cs.CL",
+    "cs.LG"
+   ],
+   "bibtex": "@misc{lewis2021retrievalaugmentedgenerationknowledgeintensivenlp,\n      title={Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}, \n      author={Patrick Lewis and Ethan Perez and Aleksandra Piktus and Fabio Petroni and Vladimir Karpukhin and Naman Goyal and Heinrich Küttler and Mike Lewis and Wen-tau Yih and Tim Rocktäschel and Sebastian Riedel and Douwe Kiela},\n      year={2021},\n      eprint={2005.11401},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2005.11401}, \n}"
+  },
+  {
+   "arxiv_id": "2004.04906",
+   "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+   "authors": [
+    "Vladimir Karpukhin",
+    "Barlas Oğuz",
+    "Sewon Min",
+    "Patrick Lewis",
+    "Ledell Wu",
+    "Sergey Edunov",
+    "Danqi Chen",
+    "Wen-tau Yih"
+   ],
+   "abstract": "Open-domain question answering relies on efficient passage retrieval to select candidate contexts, where traditional sparse vector space models, such as TF-IDF or BM25, are the de facto method. In this work, we show that retrieval can be practically implemented using dense representations alone, where embeddings are learned from a small number of questions and passages by a simple dual-encoder framework. When evaluated on a wide range of open-domain QA datasets, our dense retriever outperforms a strong Lucene-BM25 system largely by 9%-19% absolute in terms of top-20 passage retrieval accuracy, and helps our end-to-end QA system establish new state-of-the-art on multiple open-domain QA benchmarks.",
+   "published_date": "2020-04-10",
+   "updated_date": "2020-09-30",
+   "categories": [
+    "cs.CL"
+   ],
+   "bibtex": "@misc{karpukhin2020densepassageretrievalopendomain,\n      title={Dense Passage Retrieval for Open-Domain Question Answering}, \n      author={Vladimir Karpukhin and Barlas Oğuz and Sewon Min and Patrick Lewis and Ledell Wu and Sergey Edunov and Danqi Chen and Wen-tau Yih},\n      year={2020},\n      eprint={2004.04906},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2004.04906}, \n}"
+  },
+  {
+   "arxiv_id": "2004.12832",
+   "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+   "authors": [
+    "Omar Khattab",
+    "Matei Zaharia"
+   ],
+   "abstract": "Recent progress in Natural Language Understanding (NLU) is driving fast-paced advances in Information Retrieval (IR), largely owed to fine-tuning deep language models (LMs) for document ranking. While remarkably effective, the ranking models based on these LMs increase computational cost by orders of magnitude over prior approaches, particularly as they must feed each query-document pair through a massive neural network to compute a single relevance score. To tackle this, we present ColBERT, a novel ranking model that adapts deep LMs (in particular, BERT) for efficient retrieval. ColBERT introduces a late interaction architecture that independently encodes the query and the document using BERT and then employs a cheap yet powerful interaction step that models their fine-grained similarity. By delaying and yet retaining this fine-granular interaction, ColBERT can leverage the expressiveness of deep LMs while simultaneously gaining the ability to pre-compute document representations offline, considerably speeding up query processing. Beyond reducing the cost of re-ranking the documents retrieved by a traditional model, ColBERT's pruning-friendly interaction mechanism enables leveraging vector-similarity indexes for end-to-end retrieval directly from a large document collection. We extensively evaluate ColBERT using two recent passage search datasets. Results show that ColBERT's effectiveness is competitive with existing BERT-based models (and outperforms every non-BERT baseline), while executing two orders-of-magnitude faster and requiring four orders-of-magnitude fewer FLOPs per query.",
+   "published_date": "2020-04-27",
+   "updated_date": "2020-06-04",
+   "categories": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "bibtex": "@misc{khattab2020colbertefficienteffectivepassage,\n      title={ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT}, \n      author={Omar Khattab and Matei Zaharia},\n      year={2020},\n      eprint={2004.12832},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2004.12832}, \n}"
+  },
+  {
+   "arxiv_id": "1908.10084",
+   "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+   "authors": [
+    "Nils Reimers",
+    "Iryna Gurevych"
+   ],
+   "abstract": "BERT (Devlin et al., 2018) and RoBERTa (Liu et al., 2019) has set a new state-of-the-art performance on sentence-pair regression tasks like semantic textual similarity (STS). However, it requires that both sentences are fed into the network, which causes a massive computational overhead: Finding the most similar pair in a collection of 10,000 sentences requires about 50 million inference computations (~65 hours) with BERT. The construction of BERT makes it unsuitable for semantic similarity search as well as for unsupervised tasks like clustering. In this publication, we present Sentence-BERT (SBERT), a modification of the pretrained BERT network that use siamese and triplet network structures to derive semantically meaningful sentence embeddings that can be compared using cosine-similarity. This reduces the effort for finding the most similar pair from 65 hours with BERT / RoBERTa to about 5 seconds with SBERT, while maintaining the accuracy from BERT. We evaluate SBERT and SRoBERTa on common STS tasks and transfer learning tasks, where it outperforms other state-of-the-art sentence embeddings methods.",
+   "published_date": "2019-08-27",
+   "updated_date": "2019-08-27",
+   "categories": [
+    "cs.CL"
+   ],
+   "bibtex": "@misc{reimers2019sentencebertsentenceembeddingsusing,\n      title={Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks}, \n      author={Nils Reimers and Iryna Gurevych},\n      year={2019},\n      eprint={1908.10084},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/1908.10084}, \n}"
+  },
+  {
+   "arxiv_id": "2104.08663",
+   "title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+   "authors": [
+    "Nandan Thakur",
+    "Nils Reimers",
+    "Andreas Rücklé",
+    "Abhishek Srivastava",
+    "Iryna Gurevych"
+   ],
+   "abstract": "Existing neural information retrieval (IR) models have often been studied in homogeneous and narrow settings, which has considerably limited insights into their out-of-distribution (OOD) generalization capabilities. To address this, and to facilitate researchers to broadly evaluate the effectiveness of their models, we introduce Benchmarking-IR (BEIR), a robust and heterogeneous evaluation benchmark for information retrieval. We leverage a careful selection of 18 publicly available datasets from diverse text retrieval tasks and domains and evaluate 10 state-of-the-art retrieval systems including lexical, sparse, dense, late-interaction and re-ranking architectures on the BEIR benchmark. Our results show BM25 is a robust baseline and re-ranking and late-interaction-based models on average achieve the best zero-shot performances, however, at high computational costs. In contrast, dense and sparse-retrieval models are computationally more efficient but often underperform other approaches, highlighting the considerable room for improvement in their generalization capabilities. We hope this framework allows us to better evaluate and understand existing retrieval systems, and contributes to accelerating progress towards better robust and generalizable systems in the future. BEIR is publicly available at https://github.com/UKPLab/beir.",
+   "published_date": "2021-04-17",
+   "updated_date": "2021-10-21",
+   "categories": [
+    "cs.IR",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "bibtex": "@misc{thakur2021beirheterogenousbenchmarkzeroshot,\n      title={BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models}, \n      author={Nandan Thakur and Nils Reimers and Andreas Rücklé and Abhishek Srivastava and Iryna Gurevych},\n      year={2021},\n      eprint={2104.08663},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2104.08663}, \n}"
+  },
+  {
+   "arxiv_id": "2212.03533",
+   "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+   "authors": [
+    "Liang Wang",
+    "Nan Yang",
+    "Xiaolong Huang",
+    "Binxing Jiao",
+    "Linjun Yang",
+    "Daxin Jiang",
+    "Rangan Majumder",
+    "Furu Wei"
+   ],
+   "abstract": "This paper presents E5, a family of state-of-the-art text embeddings that transfer well to a wide range of tasks. The model is trained in a contrastive manner with weak supervision signals from our curated large-scale text pair dataset (called CCPairs). E5 can be readily used as a general-purpose embedding model for any tasks requiring a single-vector representation of texts such as retrieval, clustering, and classification, achieving strong performance in both zero-shot and fine-tuned settings. We conduct extensive evaluations on 56 datasets from the BEIR and MTEB benchmarks. For zero-shot settings, E5 is the first model that outperforms the strong BM25 baseline on the BEIR retrieval benchmark without using any labeled data. When fine-tuned, E5 obtains the best results on the MTEB benchmark, beating existing embedding models with 40x more parameters.",
+   "published_date": "2022-12-07",
+   "updated_date": "2024-02-22",
+   "categories": [
+    "cs.CL",
+    "cs.IR"
+   ],
+   "bibtex": "@misc{wang2024textembeddingsweaklysupervisedcontrastive,\n      title={Text Embeddings by Weakly-Supervised Contrastive Pre-training}, \n      author={Liang Wang and Nan Yang and Xiaolong Huang and Binxing Jiao and Linjun Yang and Daxin Jiang and Rangan Majumder and Furu Wei},\n      year={2024},\n      eprint={2212.03533},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2212.03533}, \n}"
+  },
+  {
+   "arxiv_id": "2309.07597",
+   "title": "C-Pack: Packed Resources For General Chinese Embeddings",
+   "authors": [
+    "Shitao Xiao",
+    "Zheng Liu",
+    "Peitian Zhang",
+    "Niklas Muennighoff",
+    "Defu Lian",
+    "Jian-Yun Nie"
+   ],
+   "abstract": "We introduce C-Pack, a package of resources that significantly advance the field of general Chinese embeddings. C-Pack includes three critical resources. 1) C-MTEB is a comprehensive benchmark for Chinese text embeddings covering 6 tasks and 35 datasets. 2) C-MTP is a massive text embedding dataset curated from labeled and unlabeled Chinese corpora for training embedding models. 3) C-TEM is a family of embedding models covering multiple sizes. Our models outperform all prior Chinese text embeddings on C-MTEB by up to +10% upon the time of the release. We also integrate and optimize the entire suite of training methods for C-TEM. Along with our resources on general Chinese embedding, we release our data and models for English text embeddings. The English models achieve state-of-the-art performance on MTEB benchmark; meanwhile, our released English data is 2 times larger than the Chinese data. All these resources are made publicly available at https://github.com/FlagOpen/FlagEmbedding.",
+   "published_date": "2023-09-14",
+   "updated_date": "2024-09-24",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "bibtex": "@misc{xiao2024cpackpackedresourcesgeneral,\n      title={C-Pack: Packed Resources For General Chinese Embeddings}, \n      author={Shitao Xiao and Zheng Liu and Peitian Zhang and Niklas Muennighoff and Defu Lian and Jian-Yun Nie},\n      year={2024},\n      eprint={2309.07597},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2309.07597}, \n}"
+  },
+  {
+   "arxiv_id": "2612.28260",
+   "title": "Rollout Endpoint Supervision for Image and Video Generation with Flow Matching",
+   "authors": [
+    "Zhihan Gao",
+    "Jiaqing Hu",
+    "Yaowu Hu",
+    "Peng Chen",
+    "Zhenyu Gao",
+    "Hongjia Wu",
+    "Hongxin Zhang"
+   ],
+   "abstract": "During sampling, an error in the predicted velocity changes the latent used for the next prediction. We fine-tune flow-matching models with an endpoint loss alongside the standard pointwise velocity loss. During training, we select one interval of a base sampling schedule and split it near its midpoint in noise strength. The model takes two Euler substeps within that interval, using the first update to predict the velocity for the second. We compare the resulting endpoint with the analytical endpoint from the same clean sample and noise realization. We recompute the first prediction during backpropagation. At inference, we use the original sampler and keep the number of velocity evaluations fixed for each step budget. We vary dimension-wise dispersion weighting independently. Across four image models evaluated at 8, 12, 16, and 20 Euler steps on 200 training-set prompts, rollout training lowers Clean-FID in all 16 model-budget pairs with either reduction. The gain averages 6.03 points across the two error-reduction schemes. Averaged over pointwise and rollout training, dispersion weighting lowers Clean-FID in 12 of 16 pairs, by 0.53 points on average across all 16. We evaluate two video models on 100 fixed prompt and first-frame pairs. On Wan2.2-TI2V-5B, both rollout configurations improve consistency, smoothness, and aesthetics relative to standard flow matching at every budget while reducing motion intensity. On LTX-2, dispersion-weighted rollout improves background consistency at every budget while reducing motion smoothness. With one training seed per configuration, these comparisons leave open how much timestep sampling, intermediate-state exposure, endpoint supervision, and training computation each contribute to the gains.",
+   "published_date": "2026-12-17",
+   "updated_date": "2026-12-17",
+   "categories": [
+    "cs.CV"
+   ],
+   "bibtex": "@misc{gao2026rolloutendpointsupervisionimage,\n      title={Rollout Endpoint Supervision for Image and Video Generation with Flow Matching}, \n      author={Zhihan Gao and Jiaqing Hu and Yaowu Hu and Peng Chen and Zhenyu Gao and Hongjia Wu and Hongxin Zhang},\n      year={2026},\n      eprint={2612.28260},\n      archivePrefix={arXiv},\n      primaryClass={cs.CV},\n      url={https://arxiv.org/abs/2612.28260}, \n}"
+  },
+  {
+   "arxiv_id": "2612.20045",
+   "title": "Casual Queries, Formal Documents: Register Mismatch and Query-Centred Hubs in Dense Retrieval",
+   "authors": [
+    "François Pachet"
+   ],
+   "abstract": "Dense retrievers increasingly search formal text written by language models, while people search in their own casual words. Asked whether to keep a Parmesan rind, a person answers \"Save it!\" and an LLM-written index \"It is recommended to save it\": the same answer in two registers. We measure what this register mismatch does to retrieval. We rewrite four collections (SciFact, NFCorpus, FiQA, LoTTE) into an expository and a personal register with content held fixed, and retrieve with eleven embedding models. Casual queries against formal documents lower nDCG@10, the quality of the top ten results, in 40 of 44 collection-model pairs, and concentrate results on a few hub documents in 36; the reverse mismatch does neither. The hubs lie closest to the centre of the queries, not of the corpus as the standard account predicts, in all 44 pairs. Real queries pay too: on LoTTE, forum questions lose more than search queries on the same answers in all 11 models, up to 119k answers, and in 32 of 44 pairs in four other domains. Hubness reduction removes hubs but not the cost; rewriting the query into the documents' register removes both.",
+   "published_date": "2026-12-12",
+   "updated_date": "2026-12-12",
+   "categories": [
+    "cs.IR"
+   ],
+   "bibtex": "@misc{pachet2026casualqueriesformaldocuments,\n      title={Casual Queries, Formal Documents: Register Mismatch and Query-Centred Hubs in Dense Retrieval}, \n      author={François Pachet},\n      year={2026},\n      eprint={2612.20045},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2612.20045}, \n}"
+  },
+  {
+   "arxiv_id": "2612.26034",
+   "title": "ReTree: Reusing Target-Scored Branches for Training-Free Speculative Decoding to Accelerate LLM Inference",
+   "authors": [
+    "Yongji Long",
+    "Jintao Li",
+    "Hanlin Xu",
+    "Shijun Liang",
+    "Yaojie Zhang",
+    "Chengjun Zhan",
+    "Fengyu Sun",
+    "Yun Li"
+   ],
+   "abstract": "Speculative decoding accelerates large language model inference by drafting tokens cheaply and verifying them in parallel. When exact tree verification stops at a mismatch, the decoder can leave a target-supported sibling and its already scored descendants unused. We propose ReTree, a training-free decoder that checks how often a candidate appeared at a mismatch with the same target token, compares their target probabilities at the current node, and applies a stop-token guard. ReTree continues along a recovered branch using the original logits within the same tree budget. A request-local path prior guides candidate allocation. At temperature 0 with a 16-node budget, ReTree achieves 9.3-10.5% higher decoding speedup and 11.8-12.9% greater mean accepted length than DDTree, averaged over seven tasks on Qwen3-4B and Qwen3-8B. On 400 held-out MATH-500 problems, greedy accuracy remains close to DDTree's on both models. On Qwen3-4B, the speedup advantage over DominoTree is more pronounced at larger tree budgets. The ablations show a speed gain from sibling recovery.",
+   "published_date": "2026-12-16",
+   "updated_date": "2026-12-16",
+   "categories": [
+    "cs.CL"
+   ],
+   "bibtex": "@misc{long2026retreereusingtargetscoredbranches,\n      title={ReTree: Reusing Target-Scored Branches for Training-Free Speculative Decoding to Accelerate LLM Inference}, \n      author={Yongji Long and Jintao Li and Hanlin Xu and Shijun Liang and Yaojie Zhang and Chengjun Zhan and Fengyu Sun and Yun Li},\n      year={2026},\n      eprint={2612.26034},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2612.26034}, \n}"
+  },
+  {
+   "arxiv_id": "2612.28714",
+   "title": "Don't Drop the Weak Pairs: Alignment-Aware Distillation of Vision-Language Models",
+   "authors": [
+    "Marc Lafon",
+    "Elias Ramzi",
+    "Monika Wysoczańska",
+    "Spyros Gidaris",
+    "Renaud Marlet"
+   ],
+   "abstract": "Large-scale vision-language pretraining strongly benefits from data filtering, as poorly aligned image-text pairs provide noisy contrastive supervision and are often better discarded. We show that this intuition does not fully carry over to vision-language distillation. During distillation, weakly aligned pairs may indeed be harmful to the image-text contrastive objective but still provide valuable teacher supervision through feature, relation, or representation distillation. Rather than removing such samples, we propose to adapt how they are used. Specifically, we introduce Alignment-aWare Distillation (AWD), a soft-gating mechanism that uses the teacher's image-text similarity to modulate, on a per-sample basis, alignment-sensitive objectives while preserving knowledge distillation. Well-aligned pairs receive stronger contrastive supervision, while weakly aligned pairs rely more heavily on the teacher signal. The gate is computed from the teacher already used for distillation, adding little to no overhead. Across CC12M and DataComp-M datasets, our approach consistently improves CLIP-KD and remains complementary to adaptive data selection methods such as ACID. We further show that AWD also improves TIPSv2 distillation, demonstrating that its benefits extend across distillation recipes. Our results suggest that, for vision-language distillation, weakly aligned pairs are better reweighted than discarded. Code and pretrained weights will be open-sourced.",
+   "published_date": "2026-12-17",
+   "updated_date": "2026-12-17",
+   "categories": [
+    "cs.CV",
+    "cs.LG"
+   ],
+   "bibtex": "@misc{lafon2026dontdropweakpairs,\n      title={Don't Drop the Weak Pairs: Alignment-Aware Distillation of Vision-Language Models}, \n      author={Marc Lafon and Elias Ramzi and Monika Wysoczańska and Spyros Gidaris and Renaud Marlet},\n      year={2026},\n      eprint={2612.28714},\n      archivePrefix={arXiv},\n      primaryClass={cs.CV},\n      url={https://arxiv.org/abs/2612.28714}, \n}"
+  },
+  {
+   "arxiv_id": "2612.26269",
+   "title": "SP-LoRA: Functional Subspace Decomposition for Stable-Plastic LoRA-based Continual Learning",
+   "authors": [
+    "Junkang Liu",
+    "Fanhua Shang",
+    "Jin Liu",
+    "Hongying Liu"
+   ],
+   "abstract": "Continual learning (CL) aims to adapt models to evolving tasks while preserving previously acquired knowledge. With the emergence of parameter-efficient fine-tuning (PEFT), Low-Rank Adaptation (LoRA) has become a promising approach for continual adaptation of large pretrained models. However, existing LoRA-based CL methods predominantly follow an isolation paradigm, where task updates are separated to reduce interference. In this work, we show that such an isolation strategy overlooks the functional roles of LoRA update directions: shared subspaces can encode transferable knowledge beneficial for future tasks, while isolated directions may provide insufficient adaptation capacity. Therefore, the stability--plasticity dilemma in LoRA-based CL is not merely an optimization issue, but fundamentally a subspace allocation problem. Motivated by this observation, we revisit LoRA from the perspective of feature-subspace projection and propose Stable-Plastic LoRA (\\texttt{SP-LoRA}), a principled subspace decomposition framework that separates LoRA adaptation into two complementary components: a stable subspace for accumulating transferable knowledge and a residual plastic subspace for discovering task-specific variations. By explicitly controlling the functional roles of LoRA projection spaces and optimizing their corresponding updates through subspace-aware gradient learning, \\texttt{SP-LoRA} achieves simultaneous knowledge preservation and efficient adaptation. Furthermore, we introduce a feature-aware merging strategy that consolidates learned updates while mitigating representation drift. Extensive experiments on diverse continual learning benchmarks demonstrate that \\texttt{SP-LoRA} outperforms existing PEFT-based CL approaches, validating the effectiveness of functional subspace decomposition for balancing stability and plasticity.",
+   "published_date": "2026-12-16",
+   "updated_date": "2026-12-16",
+   "categories": [
+    "cs.LG",
+    "cs.AI",
+    "stat.ML"
+   ],
+   "bibtex": "@misc{liu2026splorafunctionalsubspacedecomposition,\n      title={SP-LoRA: Functional Subspace Decomposition for Stable-Plastic LoRA-based Continual Learning}, \n      author={Junkang Liu and Fanhua Shang and Jin Liu and Hongying Liu},\n      year={2026},\n      eprint={2612.26269},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2612.26269}, \n}"
+  },
+  {
+   "arxiv_id": "2612.18472",
+   "title": "Recursive Dense Retrieval",
+   "authors": [
+    "Justus-Jonas Erker",
+    "Indraneil Paul",
+    "Nishchay Yadav",
+    "Nils Reimers",
+    "Goran Glavaš",
+    "Iryna Gurevych"
+   ],
+   "abstract": "Recursive retrieval comes in several flavors: single-hop retrieval iteratively expands context around one concept, whereas multi-hop retrieval continues an evidence chain (depth) and/or searches for complementary evidence (width). Although every scenario requires, at each step, decisions on (i) what to search for next and (ii) how to organize the evidence gathered along the way, encoder training and inference remain largely scenario-specific. We introduce RDR, a recursive dense retrieval framework that unifies single- and multi-hop retrieval. At the core of RDR is an instruction-conditioned encoder trained to map a retrieval goal and observed artifacts into a dense next-step query. Repeated encoding and index lookups build a retrieval tree, and we produce readouts (i.e., evidence rankings) by aggregating evidence scores across the tree's nodes. Because the instruction is part of the embedded state, the same encoder can both refine single-hop queries and follow multi-hop evidence chains. We train RDR-8B on Recursive Retrieval Worlds (RRW), a 4.75M-sample dataset compiled from existing retrieval data, contextual transformations, constructed worlds, and recovery supervision. With a four-level retrieval tree of branching factor three, RDR reaches 80.14 and 25.28 Recall@5 on MuSiQue and BrowseComp+, outperforming state-of-the-art encoders and multi-hop retrievers on all four multi-hop benchmarks. In single-hop retrieval, RDR's tree-based readout improves the encoder's five-benchmark mean by 2.5 points, most on conversational retrieval (70.79 nDCG@10) and on multi-aspect reasoning queries, where it nearly closes the gap to the strongest reasoning retriever. On average, RDR outperforms the strongest evaluated baselines by 5.8 Recall@5 on multi-hop and 3.6 nDCG@10 on single-hop retrieval. We will publicly release RDR-8B, RRW data, and the evaluation code.",
+   "published_date": "2026-12-11",
+   "updated_date": "2026-12-11",
+   "categories": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "bibtex": "@misc{erker2026recursivedenseretrieval,\n      title={Recursive Dense Retrieval}, \n      author={Justus-Jonas Erker and Indraneil Paul and Nishchay Yadav and Nils Reimers and Goran Glavaš and Iryna Gurevych},\n      year={2026},\n      eprint={2612.18472},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2612.18472}, \n}"
+  },
+  {
+   "arxiv_id": "2612.23699",
+   "title": "Feeding Draft Models Richer Target Features: Sparse Feature Fusion and Slot Mixing for Speculative Decoding",
+   "authors": [
+    "Rui Guo",
+    "Xiandong Zhao",
+    "Tiantian Han",
+    "Lu Tian"
+   ],
+   "abstract": "Block-parallel speculative decoding accelerates large language model inference by drafting multiple tokens in one forward pass and verifying them in parallel, while preserving the target model's output distribution. Despite the computational benefits of eliminating sequential drafting, the resulting one-pass design creates two structural challenges: the drafter must gather rich target context at once without excessive capture and aggregation overhead, and differentiate all mask slots without iterative feedback. In response, we present DFusion, a plug-and-play architecture that co-designs training and serving to address both bottlenecks. SSM (Sparsity-driven Source Mixing) enriches target-feature conditioning and learns sparse source mixtures, which are accumulated directly in the target forward pass to reduce serving overhead. SlotMix introduces signed per-channel slot operators at residual boundaries, enabling efficient differentiation of draft slots. In addition, DFusion can be smoothly integrated into mainstream block-parallel drafter architectures, including DFLASH2, DSpark, and Domino, in a plug-and-play manner. Through a prototype implementation on SGLang and comprehensive experiments with Qwen3-4B on six benchmarks, DFusion improves acceptance length by up to 5.9% and output TPS by up to 13.8% compared with state-of-the-art block-parallel drafters.",
+   "published_date": "2026-12-15",
+   "updated_date": "2026-12-15",
+   "categories": [
+    "cs.LG",
+    "cs.CL"
+   ],
+   "bibtex": "@misc{guo2026feedingdraftmodelsricher,\n      title={Feeding Draft Models Richer Target Features: Sparse Feature Fusion and Slot Mixing for Speculative Decoding}, \n      author={Rui Guo and Xiandong Zhao and Tiantian Han and Lu Tian},\n      year={2026},\n      eprint={2612.23699},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2612.23699}, \n}"
+  }
+ ]
+}

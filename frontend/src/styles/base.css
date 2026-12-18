@@ -1,0 +1,346 @@
+/*
+ * Design tokens (docs/THEME.md): Rosé Pine dark by default, Rosé Pine Dawn behind the toggle.
+ * The palette tokens are the site's exact colours. In Dawn, the accents are too light for small text,
+ * so text uses darker "ink" variants of the same hues (WCAG AA ≥ 4.5:1 on every background).
+ */
+@font-face {
+  font-family: "Departure Mono";
+  src: url("/fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CommitMono Nerd Font";
+  src: url("/fonts/CommitMonoNF-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CommitMono Nerd Font";
+  src: url("/fonts/CommitMonoNF-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CommitMono Nerd Font";
+  src: url("/fonts/CommitMonoNF-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  /* palette: Rosé Pine */
+  --bg: #191724;
+  --bg-raised: #1f1d2e;
+  --bg-inset: #26233a;
+  --text: #e0def4;
+  --subtle: #908caa;
+  --muted: #6e6a86;
+  --border: #403d52;
+  --border-bright: #524f67;
+  --rose: #ebbcba;
+  --iris: #c4a7e7;
+  --foam: #9ccfd8;
+  --pine: #31748f;
+  --gold: #f6c177;
+  --love: #eb6f92;
+  /* text-safe variants (identical in dark) */
+  --rose-ink: var(--rose);
+  --iris-ink: var(--iris);
+  --foam-ink: var(--foam);
+  --gold-ink: var(--gold);
+  --love-ink: var(--love);
+
+  /* semantic */
+  --heading: var(--rose-ink);
+  --link: var(--iris-ink);
+  --accent: var(--rose-ink);
+  --on-accent: var(--bg);
+  --focus: var(--rose-ink);
+  --ok: var(--foam-ink);
+  --warn: var(--gold-ink);
+  --danger: var(--love-ink);
+  --soft-accent: color-mix(in srgb, var(--rose) 11%, transparent);
+  --soft-pine: color-mix(in srgb, var(--pine) 22%, transparent);
+  --soft-ok: color-mix(in srgb, var(--foam) 12%, transparent);
+  --soft-danger: color-mix(in srgb, var(--love) 13%, transparent);
+  --mark-bg: color-mix(in srgb, var(--gold) 30%, transparent);
+  --row-active: color-mix(in srgb, var(--iris) 9%, transparent);
+  --row-selected: var(--bg-inset);
+  --backdrop: rgb(10 9 16 / 0.6);
+
+  --st-inbox: var(--subtle);
+  --st-to_read: var(--pine);
+  --st-reading: var(--foam);
+  --st-done: var(--iris);
+  --st-archived: var(--muted);
+
+  --font-display: "Departure Mono", "Nanum Gothic Coding", ui-monospace, monospace;
+  --font-body: "CommitMono Nerd Font", "Nanum Gothic Coding", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-body);
+
+  --radius: 2px;
+  --tabbar-h: 58px;
+  --statusline-h: 30px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Rosé Pine Dawn — explicit choice, or "system" when the OS is light. Keep both blocks in sync. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #faf4ed;
+  --bg-raised: #fffaf3;
+  --bg-inset: #f2e9e1;
+  --text: #575279;
+  --subtle: #69657f; /* Dawn #797593 darkened for AA */
+  --muted: #9893a5;
+  --border: #dfdad9;
+  --border-bright: #cecacd;
+  --rose: #d7827e;
+  --iris: #907aa9;
+  --foam: #56949f;
+  --pine: #286983;
+  --gold: #ea9d34;
+  --love: #b4637a;
+  --rose-ink: #925855;
+  --iris-ink: #736187;
+  --foam-ink: #406e77;
+  --gold-ink: #8e5f1f;
+  --love-ink: #985467;
+  --soft-accent: color-mix(in srgb, var(--rose) 14%, transparent);
+  --soft-pine: color-mix(in srgb, var(--pine) 12%, transparent);
+  --mark-bg: color-mix(in srgb, var(--gold) 32%, transparent);
+  --backdrop: rgb(87 82 121 / 0.28);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    color-scheme: light;
+    --bg: #faf4ed;
+    --bg-raised: #fffaf3;
+    --bg-inset: #f2e9e1;
+    --text: #575279;
+    --subtle: #69657f;
+    --muted: #9893a5;
+    --border: #dfdad9;
+    --border-bright: #cecacd;
+    --rose: #d7827e;
+    --iris: #907aa9;
+    --foam: #56949f;
+    --pine: #286983;
+    --gold: #ea9d34;
+    --love: #b4637a;
+    --rose-ink: #925855;
+    --iris-ink: #736187;
+    --foam-ink: #406e77;
+    --gold-ink: #8e5f1f;
+    --love-ink: #985467;
+    --soft-accent: color-mix(in srgb, var(--rose) 14%, transparent);
+    --soft-pine: color-mix(in srgb, var(--pine) 12%, transparent);
+    --mark-bg: color-mix(in srgb, var(--gold) 32%, transparent);
+    --backdrop: rgb(87 82 121 / 0.28);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-bright) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-bright);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.3;
+  margin: 0;
+  font-weight: 400;
+}
+
+p {
+  margin: 0 0 0.6em;
+}
+
+a {
+  color: var(--link);
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+/* Site-style links: hover inverts. Classed links (buttons, chips, nav) style themselves. */
+a:not([class]):hover,
+.md a:hover {
+  background: var(--link);
+  color: var(--bg);
+  text-decoration: none;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+code {
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  color: var(--gold-ink);
+  padding: 0 0.3em;
+}
+
+mark {
+  background: var(--mark-bg);
+  color: var(--text);
+  padding: 0 1px;
+}
+
+kbd {
+  font-size: 11px;
+  border: 1px solid var(--border-bright);
+  padding: 0 4px;
+  background: var(--bg-raised);
+  color: var(--subtle);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--rose);
+  color: var(--bg);
+}
+
+/* utilities */
+.muted {
+  color: var(--subtle);
+}
+.small {
+  font-size: 12.5px;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+.error-text {
+  color: var(--danger);
+}
+.spacer {
+  flex: 1 1 auto;
+}
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+  font: inherit;
+  cursor: pointer;
+}
+.link-btn:hover {
+  background: var(--link);
+  color: var(--bg);
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
