@@ -26,6 +26,24 @@ the background jobs and scheduler and the MCP server on one port (8484). Ways to
                 └─ agent harness: `claude -p` (claude_cli.py) ── claude.ai alphaXiv connector (MCP)
 ```
 
+## How it works
+
+The diagram above shows how requests reach the server; this one shows the whole app at a glance:
+
+```
+browser ─▶ uvicorn :8484 ── FastAPI (backend/) ── SQLite + FTS5 + bge-small embeddings (data/)
+                              ├─ agent harness (`claude -p`) ── claude.ai connectors (alphaXiv, Google Drive)
+                              ├─ arXiv API, DBLP (metadata, BibTeX)   ├─ GitHub API   └─ Zotero Web API
+                              ├─ background jobs + scheduler          └─ MCP server (/mcp)
+React web app (frontend/), served by the same process
+```
+
+alphaXiv is reached through the agent harness signed in on the server: the app asks a small model to make
+exact alphaXiv tool calls and reads the raw tool results from the stream (no extra OAuth, no data retyped by
+a model). Details: the sections below, API: [API.md](API.md),
+projects and Zotero: [PROJECTS.md](PROJECTS.md), sources: [SOURCES.md](SOURCES.md),
+agents: [MCP.md](MCP.md), theme: [THEME.md](THEME.md).
+
 ## Why `claude -p` for alphaXiv
 The AI features are agent runs in the agent harness (Claude Code's CLI), driven by `claude_cli.py`. The
 alphaXiv MCP server (`https://api.alphaxiv.org/mcp/v1`) is connected to the claude.ai account the harness
@@ -322,6 +340,19 @@ In every mode, in this order:
 
 Every HTTP response (SPA included) carries `X-Frame-Options: DENY` and
 `Content-Security-Policy: frame-ancestors 'none'`, so no other site can frame the app (clickjacking).
+
+## Develop
+
+```bash
+uv run --project backend pytest backend/tests          # backend tests (no network); -m live for live checks
+uv run --project backend research-assist serve --port 8495
+cd frontend && npm ci && RA_BACKEND_URL=http://127.0.0.1:8495 npm run dev    # web app with hot reload
+uv run --project backend research-assist job alphaxiv_sync   # run any job by hand (`jobs` lists them)
+```
+
+In PowerShell, set the variable first: `$env:RA_BACKEND_URL="http://127.0.0.1:8495"; npm run dev`.
+
+CI (`.github/workflows/ci.yml`) runs the backend tests, the web app build and the Docker build.
 
 ## Conventions
 * Python 3.13, type hints, `from __future__ import annotations`. Synchronous FastAPI endpoints (`def`) —

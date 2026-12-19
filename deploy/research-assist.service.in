@@ -1,6 +1,6 @@
 [Unit]
 Description=Research Assist — paper library and daily reading brief
-Documentation=file://@REPO@/README.md
+Documentation=file://@REPO@/docs/DEPLOY.md
 After=network-online.target
 Wants=network-online.target
 

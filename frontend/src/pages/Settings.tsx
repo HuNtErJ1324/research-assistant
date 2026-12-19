@@ -234,7 +234,7 @@ function AccessSummary({ me }: { me: Me }) {
             ? "Development mode: no sign-in (RA_DEV_NO_AUTH)."
             : "There is no sign-in: anyone who can reach this port can use it.";
   const mode: Record<Me["auth"], string> = {
-    local: "Only this computer can open Research Assist (RA_AUTH=local). To use it from your other devices, run it with RA_AUTH=token or RA_AUTH=tailscale (see the README).",
+    local: "Only this computer can open Research Assist (RA_AUTH=local). To use it from your other devices, run it with RA_AUTH=token or RA_AUTH=tailscale (see docs/DEPLOY.md).",
     token: "Anyone with the access token can open it (RA_AUTH=token). `research-assist token` on the server prints the token and a sign-in link.",
     tailscale: "People on your tailnet whose login is allowed below can open it (RA_AUTH=tailscale, behind tailscale serve).",
     none: "No sign-in (RA_AUTH=none). The Docker setup publishes the port on 127.0.0.1 only, so only this computer reaches it; use RA_AUTH=token before exposing it further.",

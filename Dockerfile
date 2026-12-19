@@ -32,7 +32,8 @@ RUN useradd --create-home --uid 1000 --shell /bin/bash research \
  && chown research:research /data
 
 # The agent harness, Claude Code, from its official installer. alphaXiv sync, Discover, the AI brief and
-# "Ask this paper" run through it. Sign it in: `docker compose exec -it research-assist claude` (README).
+# "Ask this paper" run through it. Sign it in: `docker compose exec -it research-assist claude`
+# (docs/SETUP.md "Connect your accounts").
 # CLAUDE_CODE_VERSION: stable, latest or a version number.
 ARG CLAUDE_CODE_VERSION=stable
 RUN curl -fsSL https://claude.ai/install.sh -o /tmp/install-claude.sh \
